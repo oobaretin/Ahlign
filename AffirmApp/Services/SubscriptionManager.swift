@@ -49,7 +49,10 @@ final class SubscriptionManager: ObservableObject {
         do {
             let loaded = try await Product.products(for: PremiumProductID.all)
             products = loaded.sorted { $0.price < $1.price }
-            if selectedProduct == nil {
+            if products.isEmpty {
+                purchaseError =
+                    "No plans loaded. In Xcode: Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration → Products.storekit, then run again."
+            } else if selectedProduct == nil {
                 selectedProductID = PremiumProductID.yearly
             }
         } catch {

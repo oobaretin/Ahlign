@@ -4,91 +4,242 @@ struct SettingsView: View {
     @EnvironmentObject private var subscriptions: SubscriptionManager
     @ObservedObject var viewModel: SessionViewModel
     @State private var showPaywall = false
+    @State private var debugAPIKey = ""
+    @State private var isRestoring = false
+    @State private var showAdvancedAudio = false
+
+    private var subscriptionPlaceholder: Bool {
+        subscriptions.isLoading && !subscriptions.hasPremiumAccess
+    }
 
     var body: some View {
-        List {
-            Section {
-                if subscriptions.hasPremiumAccess {
-                    Label("Premium active", systemImage: "checkmark.seal.fill")
-                        .foregroundStyle(.green)
-                } else {
-                    Button("Start 3-day free trial") {
-                        showPaywall = true
-                    }
-                }
-                Button("Restore purchases") {
-                    Task { await subscriptions.restorePurchases() }
-                }
-            } header: {
-                Text("Subscription")
-            }
-
-            Section {
-                Toggle("Voice during session", isOn: $viewModel.settings.voiceEnabled)
-                Toggle("Tap to advance repetition", isOn: $viewModel.settings.tapToAdvance)
-                Text("When on, tap the figure or Next to move to the next repetition without waiting for audio.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Interval between affirmations: \(viewModel.settings.affirmationIntervalSeconds, specifier: "%.1f") s")
-                        .foregroundStyle(.white)
-                    Slider(
-                        value: $viewModel.settings.affirmationIntervalSeconds,
-                        in: 1 ... 5,
-                        step: 0.5
-                    )
-                    Text("Breathing space after each line (voice on or off).")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            } header: {
-                Text("Session")
-            }
-
-            #if DEBUG
-            Section {
-                Toggle("Premium voice (ElevenLabs)", isOn: $viewModel.settings.useElevenLabs)
-                if viewModel.settings.useElevenLabs {
-                    SecureField("API key", text: $viewModel.settings.elevenLabsAPIKey)
-                    TextField("Voice ID", text: $viewModel.settings.elevenLabsVoiceID)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    Text("Debug only. Release builds use bundled voice config.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            } header: {
-                Text("Advanced audio")
-            }
-            #endif
-
-            Section {
-                Stepper(
-                    "Default repetitions per step: \(viewModel.settings.defaultRepetitionsPerChakra)",
-                    value: $viewModel.settings.defaultRepetitionsPerChakra,
-                    in: 1 ... 99
-                )
-                Button("Apply default to all steps") {
-                    viewModel.applyDefaultRepetitionsToAll()
-                }
-            } header: {
-                Text("Defaults")
-            }
+        ZStack {
+            Color.black.ignoresSafeArea()
+            settingsList
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.black)
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.black, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .onAppear {
+            viewModel.settings.hydrateCredentialFromSecureStores()
+            debugAPIKey = ""
+        }
         .onDisappear { viewModel.saveSetup() }
         .sheet(isPresented: $showPaywall) {
             PaywallView(subscriptions: subscriptions)
         }
         .task {
+            await subscriptions.refresh()
             viewModel.hasPremiumAccess = subscriptions.hasPremiumAccess
         }
         .onChange(of: subscriptions.hasPremiumAccess) { _, hasAccess in
             viewModel.hasPremiumAccess = hasAccess
+        }
+        .onChange(of: viewModel.settings.voiceEnabled) { _, _ in viewModel.saveSetup() }
+        .onChange(of: viewModel.settings.tapToAdvance) { _, _ in viewModel.saveSetup() }
+        .onChange(of: viewModel.settings.affirmationIntervalSeconds) { _, _ in viewModel.saveSetup() }
+        .onChange(of: viewModel.settings.defaultRepetitionsPerChakra) { _, _ in viewModel.saveSetup() }
+    }
+
+  private var settingsList: some View {
+        List {
+            subscriptionSection
+            sessionSection
+            defaultsSection
+            accessibilitySection
+            #if DEBUG
+            advancedAudioSection
+            #endif
+        }
+        .scrollContentBackground(.hidden)
+        .listStyle(.insetGrouped)
+        .listRowBackground(DesignTokens.surfaceOnDark)
+        .tint(DesignTokens.accentPurple)
+    }
+
+    // MARK: - Sections
+
+    private var subscriptionSection: some View {
+        Section {
+            if subscriptionPlaceholder {
+                Label("Premium status", systemImage: "checkmark.seal")
+                    .redacted(reason: .placeholder)
+            } else if subscriptions.hasPremiumAccess {
+                Label("Premium active", systemImage: "checkmark.seal.fill")
+                    .foregroundStyle(.green)
+                    .accessibilityLabel("Premium subscription active")
+            } else {
+                Button {
+                    showPaywall = true
+                    HapticFeedback.light.play()
+                } label: {
+                    Text("Start free trial")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .accessibilityHint("Opens subscription options")
+            }
+
+            Button {
+                Task { await restorePurchases() }
+            } label: {
+                if isRestoring {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                            .scaleEffect(0.85)
+                        Text("Restoring…")
+                    }
+                } else {
+                    Text("Restore purchases")
+                }
+            }
+            .disabled(isRestoring || subscriptionPlaceholder)
+        } header: {
+            Text("Subscription")
+        } footer: {
+            Text("Voice and full journeys require an active subscription.")
+                .font(DesignTokens.Typography.caption)
+        }
+    }
+
+    private var sessionSection: some View {
+        Section {
+            Toggle("Voice during session", isOn: $viewModel.settings.voiceEnabled)
+                .accessibilityHint("Speaks affirmations with premium ElevenLabs voice when subscribed")
+
+            Toggle("Tap to advance repetition", isOn: $viewModel.settings.tapToAdvance)
+                .accessibilityHint("Tap the figure or Next during a session to skip ahead")
+
+            VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
+                Text("Pause between affirmations")
+                    .font(DesignTokens.Typography.subhead)
+                    .foregroundStyle(DesignTokens.primaryTextOnDark)
+                Text("\(viewModel.settings.affirmationIntervalSeconds, specifier: "%.1f") seconds")
+                    .font(DesignTokens.Typography.caption)
+                    .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.65))
+                    .contentTransition(.numericText())
+                Slider(
+                    value: $viewModel.settings.affirmationIntervalSeconds,
+                    in: 1 ... 5,
+                    step: 0.5
+                )
+                .accessibilityLabel("Interval between affirmations")
+                .accessibilityValue("\(viewModel.settings.affirmationIntervalSeconds, specifier: "%.1f") seconds")
+            }
+            .padding(.vertical, 4)
+        } header: {
+            Text("Session")
+        } footer: {
+            Text("Voice uses ElevenLabs when you’re subscribed and the API key is set in Secrets.xcconfig.")
+        }
+    }
+
+    private var defaultsSection: some View {
+        Section {
+            Stepper(
+                value: $viewModel.settings.defaultRepetitionsPerChakra,
+                in: 1 ... 99
+            ) {
+                Text("Default repetitions: \(viewModel.settings.defaultRepetitionsPerChakra)")
+                    .contentTransition(.numericText())
+            }
+            .accessibilityLabel("Default repetitions per center")
+
+            Button("Apply default to all centers") {
+                viewModel.applyDefaultRepetitionsToAll()
+                HapticFeedback.success.play()
+            }
+            .font(DesignTokens.Typography.subhead.weight(.medium))
+        } header: {
+            Text("Defaults")
+        } footer: {
+            Text("Used when you reset or apply defaults from Customize.")
+        }
+    }
+
+    private var accessibilitySection: some View {
+        Section {
+            Label {
+                Text("Reduce Motion")
+            } icon: {
+                Image(systemName: "figure.walk.motion")
+            }
+            Text(
+                A11y.prefersReducedMotion
+                    ? "On — Ahlign uses shorter, simpler motion."
+                    : "Off — Ahlign uses glow and breathe animations."
+            )
+            .font(DesignTokens.Typography.caption)
+            .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.75))
+        } header: {
+            Text("Accessibility")
+        } footer: {
+            Text("Change motion in Settings → Accessibility → Motion → Reduce Motion. Dynamic Type and VoiceOver are supported throughout the app.")
+        }
+    }
+
+    #if DEBUG
+    private var advancedAudioSection: some View {
+        Section(isExpanded: $showAdvancedAudio) {
+            if VoiceSecrets.bundledKeyRejectedForFormat {
+                Label(
+                    "Secrets.xcconfig has a non-sk_ key. Use your API key from elevenlabs.io → Profile.",
+                    systemImage: "exclamationmark.triangle.fill"
+                )
+                .font(DesignTokens.Typography.caption)
+                .foregroundStyle(.orange)
+            } else if VoiceSecrets.hasBundledAPIKey {
+                Label("ElevenLabs key embedded from Secrets.xcconfig", systemImage: "checkmark.circle")
+                    .font(DesignTokens.Typography.caption)
+                    .foregroundStyle(.green)
+            } else {
+                Text("Key missing from build — save Secrets.xcconfig, then Build & Run in Xcode.")
+                    .font(DesignTokens.Typography.caption)
+                    .foregroundStyle(.orange)
+            }
+
+            SecureField("ElevenLabs API key (starts with sk_)", text: $debugAPIKey)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+
+            TextField("Voice ID", text: $viewModel.settings.elevenLabsVoiceID)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+
+            Button("Apply API key override") {
+                guard VoiceSecrets.isPlausibleAPIKey(debugAPIKey) else { return }
+                viewModel.settings.elevenLabsAPIKey = debugAPIKey
+                KeychainStorage.setElevenLabsAPIKey(debugAPIKey)
+                viewModel.saveSetup()
+                HapticFeedback.success.play()
+            }
+            .disabled(!VoiceSecrets.isPlausibleAPIKey(debugAPIKey))
+
+            Button("Clear API override (use Secrets.xcconfig)", role: .destructive) {
+                KeychainStorage.deleteElevenLabsAPIKey()
+                debugAPIKey = ""
+                viewModel.settings.hydrateCredentialFromSecureStores()
+                viewModel.saveSetup()
+            }
+
+            Text("API key is sk_… from ElevenLabs. Voice ID is \(ElevenLabsDefaults.voiceID).")
+                .font(DesignTokens.Typography.caption)
+                .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+        } header: {
+            Text("Advanced audio (debug)")
+        }
+    }
+    #endif
+
+    private func restorePurchases() async {
+        guard !isRestoring else { return }
+        isRestoring = true
+        defer { isRestoring = false }
+        HapticFeedback.light.play()
+        await subscriptions.restorePurchases()
+        if subscriptions.hasPremiumAccess {
+            HapticFeedback.success.play()
         }
     }
 }

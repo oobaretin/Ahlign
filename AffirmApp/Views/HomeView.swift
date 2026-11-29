@@ -9,6 +9,11 @@ struct HomeView: View {
     @State private var showSplash = !OnboardingStore.shouldShow
     @State private var homePulse = 0.65
     @State private var isEnteringJourney = false
+    @State private var beginPressed = false
+
+    private var metadataPlaceholder: Bool {
+        subscriptions.isLoading
+    }
 
     var body: some View {
         NavigationStack {
@@ -30,6 +35,9 @@ struct HomeView: View {
                 }
             }
             .preferredColorScheme(.dark)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                homeBottomBar
+            }
             .fullScreenCover(isPresented: $showSession) {
                 MeditationPlayerView(viewModel: viewModel)
             }
@@ -47,11 +55,19 @@ struct HomeView: View {
                 viewModel.hasPremiumAccess = hasAccess
             }
             .onAppear {
-                viewModel.hasPremiumAccess = subscriptions.hasPremiumAccess
+                Task {
+                    await subscriptions.refresh()
+                    viewModel.hasPremiumAccess = subscriptions.hasPremiumAccess
+                    viewModel.settings.hydrateCredentialFromSecureStores()
+                }
                 if showSplash {
                     Task {
                         try? await Task.sleep(for: .milliseconds(1400))
-                        withAnimation(.easeOut(duration: 0.45)) {
+                        if let animation = A11y.animation(MotionTokens.Ease.feedback) {
+                            withAnimation(animation) {
+                                showSplash = false
+                            }
+                        } else {
                             showSplash = false
                         }
                     }
@@ -62,36 +78,15 @@ struct HomeView: View {
     }
 
     private var mainContent: some View {
-        VStack(spacing: DesignTokens.sectionSpacing) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Ahlign")
-                        .font(DesignTokens.Typography.screenTitle)
-                        .foregroundStyle(.white)
-                    Text("Root → Crown · ~\(viewModel.estimatedMinutes) min")
-                        .font(DesignTokens.Typography.subhead)
-                        .foregroundStyle(.white.opacity(0.55))
-                }
-                Spacer()
-                NavigationLink {
-                    SettingsView(viewModel: viewModel)
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(.white.opacity(0.75))
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Settings")
-                .disabled(isEnteringJourney)
-            }
-            .padding(.horizontal, DesignTokens.horizontalPadding)
-            .padding(.top, 16)
+        VStack(spacing: DesignTokens.stackSpacing) {
+            headerRow
+                .padding(.horizontal, DesignTokens.horizontalPadding)
+                .padding(.top, DesignTokens.tightSpacing)
 
-            if viewModel.stats.completedJourneys > 0 {
-                Text("Journeys completed: \(viewModel.stats.completedJourneys)")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.45))
-            }
+            journeysStat
+                .padding(.horizontal, DesignTokens.horizontalPadding)
+
+            Spacer(minLength: DesignTokens.stackSpacing)
 
             MeditationFigureView(
                 activeStep: .root,
@@ -101,59 +96,168 @@ struct HomeView: View {
                 showAllLocked: false,
                 style: .homePreview
             )
-            .frame(height: 420)
+            .frame(maxHeight: 400)
             .padding(.horizontal, DesignTokens.horizontalPadding)
             .scaleEffect(isEnteringJourney ? 1.02 : 1)
-            .animation(.easeInOut(duration: 0.85), value: isEnteringJourney)
+            .motionAnimation(MotionTokens.Ease.pulse, value: isEnteringJourney)
+            .accessibilityHidden(metadataPlaceholder)
 
-            Text(sessionSummary)
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.4))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
+            sessionSummaryBlock
                 .padding(.horizontal, DesignTokens.horizontalPadding)
 
-            Button {
-                beginJourney()
-            } label: {
-                Text(isEnteringJourney ? "Starting…" : "Begin journey")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(DesignTokens.accentPurple)
-            .padding(.horizontal, DesignTokens.buttonHorizontalPadding)
-            .disabled(isEnteringJourney)
+            Spacer(minLength: DesignTokens.sectionSpacing)
+        }
+    }
 
+    private var headerRow: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
+                Text("Ahlign")
+                    .font(DesignTokens.Typography.screenTitle)
+                    .foregroundStyle(DesignTokens.primaryTextOnDark)
+                durationSubtitle
+            }
+            Spacer(minLength: DesignTokens.stackSpacing)
             NavigationLink {
                 SetupView(viewModel: viewModel)
             } label: {
-                Text("Customize affirmations")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.55))
+                Image(systemName: "slider.horizontal.3")
+                    .font(.body.weight(.medium))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                    .frame(width: DesignTokens.minTouchTarget, height: DesignTokens.minTouchTarget)
+                    .contentShape(Rectangle())
             }
+            .accessibilityLabel("Customize affirmations")
             .disabled(isEnteringJourney)
-            .padding(.bottom, 24)
+            .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
 
-            Spacer(minLength: 0)
+            NavigationLink {
+                SettingsView(viewModel: viewModel)
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                    .frame(width: DesignTokens.minTouchTarget, height: DesignTokens.minTouchTarget)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Settings")
+            .disabled(isEnteringJourney)
+            .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
         }
+    }
+
+    private var durationSubtitle: some View {
+        Group {
+            if metadataPlaceholder {
+                Text("Root → Crown · ~15 min")
+                    .redacted(reason: .placeholder)
+            } else {
+                Text("Root → Crown · ~\(viewModel.estimatedMinutes) min")
+            }
+        }
+        .font(DesignTokens.Typography.subhead)
+        .foregroundStyle(DesignTokens.secondaryTextOnDark)
+    }
+
+    @ViewBuilder
+    private var journeysStat: some View {
+        if metadataPlaceholder {
+            Text("Journeys completed: 0")
+                .font(DesignTokens.Typography.caption)
+                .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                .redacted(reason: .placeholder)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else if viewModel.stats.completedJourneys > 0 {
+            Text("Journeys completed: \(viewModel.stats.completedJourneys)")
+                .font(DesignTokens.Typography.caption)
+                .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.85))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var sessionSummaryBlock: some View {
+        Group {
+            if metadataPlaceholder {
+                Text("Affirmation preview loading")
+                    .redacted(reason: .placeholder)
+            } else {
+                Text(sessionSummary)
+            }
+        }
+        .font(DesignTokens.Typography.caption)
+        .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+        .multilineTextAlignment(.center)
+        .lineLimit(2)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var homeBottomBar: some View {
+        VStack(spacing: DesignTokens.stackSpacing) {
+            Button {
+                beginJourney()
+            } label: {
+                Text(beginButtonTitle)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: DesignTokens.primaryButtonMinHeight)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(DesignTokens.accentPurple)
+            .scaleEffect(beginPressed ? 0.97 : 1)
+            .animation(MotionTokens.Spring.snap, value: beginPressed)
+            .disabled(isEnteringJourney)
+            .accessibilityLabel("Begin chakra journey from root to crown")
+            .accessibilityHint(subscriptions.hasPremiumAccess ? "Starts your meditation session" : "Opens subscription options")
+
+            if !subscriptions.hasPremiumAccess, !metadataPlaceholder {
+                Text("Premium includes ElevenLabs voice")
+                    .font(DesignTokens.Typography.caption)
+                    .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.5))
+            }
+        }
+        .padding(.horizontal, DesignTokens.horizontalPadding)
+        .padding(.top, DesignTokens.stackSpacing)
+        .padding(.bottom, DesignTokens.sectionSpacing)
+        .background {
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .opacity(0.35)
+                .ignoresSafeArea(edges: .bottom)
+        }
+    }
+
+    private var beginButtonTitle: String {
+        if isEnteringJourney { return "Starting…" }
+        if metadataPlaceholder { return "Begin journey" }
+        return "Begin journey"
     }
 
     private func beginJourney() {
         guard !isEnteringJourney else { return }
+
+        beginPressed = true
+        Task {
+            try? await Task.sleep(for: .milliseconds(120))
+            beginPressed = false
+        }
+
         viewModel.hasPremiumAccess = subscriptions.hasPremiumAccess
         guard subscriptions.hasPremiumAccess else {
+            HapticFeedback.light.play()
             showPaywall = true
             return
         }
-        isEnteringJourney = true
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
 
-        if !UIAccessibility.isReduceMotionEnabled {
-            withAnimation(.easeInOut(duration: 0.9)) {
+        isEnteringJourney = true
+        HapticFeedback.success.play()
+
+        if let animation = A11y.animation(.easeInOut(duration: 0.9)) {
+            withAnimation(animation) {
                 homePulse = 1
             }
+        } else {
+            homePulse = 1
         }
 
         Task {
@@ -172,11 +276,11 @@ struct HomeView: View {
     }
 
     private func startHomeBreathing() {
-        guard !UIAccessibility.isReduceMotionEnabled else {
+        guard let animation = A11y.breatheLoopAnimation(duration: MotionTokens.Duration.breatheLoop) else {
             homePulse = 0.6
             return
         }
-        withAnimation(.easeInOut(duration: 2.8).repeatForever(autoreverses: true)) {
+        withAnimation(animation) {
             homePulse = 0.82
         }
     }

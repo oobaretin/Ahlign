@@ -53,15 +53,22 @@ struct AppSettings: Codable {
 
     mutating func hydrateCredentialFromSecureStores() {
         let bundled = VoiceSecrets.elevenLabsAPIKey
-        let keychain = KeychainStorage.elevenLabsAPIKey() ?? ""
-        if !keychain.isEmpty {
+        var keychain = KeychainStorage.elevenLabsAPIKey() ?? ""
+        if !keychain.isEmpty, !VoiceSecrets.isPlausibleAPIKey(keychain) {
+            KeychainStorage.deleteElevenLabsAPIKey()
+            keychain = ""
+        }
+        if !keychain.isEmpty, VoiceSecrets.isPlausibleAPIKey(keychain) {
             elevenLabsAPIKey = keychain
-        } else if !bundled.isEmpty {
+            useElevenLabs = true
+        } else if !bundled.isEmpty, VoiceSecrets.isPlausibleAPIKey(bundled) {
             elevenLabsAPIKey = bundled
             useElevenLabs = true
         } else {
             elevenLabsAPIKey = ""
+            useElevenLabs = false
         }
+        elevenLabsVoiceID = VoiceSecrets.elevenLabsVoiceID
     }
 }
 
@@ -129,8 +136,10 @@ enum SessionStore {
 
     static func saveSettings(_ settings: AppSettings) {
         #if DEBUG
-        if !settings.elevenLabsAPIKey.isEmpty {
+        if VoiceSecrets.isPlausibleAPIKey(settings.elevenLabsAPIKey) {
             KeychainStorage.setElevenLabsAPIKey(settings.elevenLabsAPIKey)
+        } else if settings.elevenLabsAPIKey.isEmpty {
+            KeychainStorage.deleteElevenLabsAPIKey()
         }
         #endif
 

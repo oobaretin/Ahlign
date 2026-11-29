@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 
 enum ElevenLabsError: Error {
@@ -44,7 +45,10 @@ final class ElevenLabsService {
 
         let cached = cacheURL(for: sanitized, voiceID: settings.elevenLabsVoiceID)
         if FileManager.default.fileExists(atPath: cached.path) {
-            return cached
+            if isPlayableAudioFile(at: cached) {
+                return cached
+            }
+            try? FileManager.default.removeItem(at: cached)
         }
 
         guard let url = URL(string: "https://api.elevenlabs.io/v1/text-to-speech/\(settings.elevenLabsVoiceID)") else {
@@ -73,7 +77,23 @@ final class ElevenLabsService {
         guard let http = response as? HTTPURLResponse else { throw ElevenLabsError.invalidResponse }
         guard (200 ... 299).contains(http.statusCode) else { throw ElevenLabsError.httpStatus(http.statusCode) }
 
+        guard data.count > 256 else { throw ElevenLabsError.invalidResponse }
+
         try data.write(to: cached, options: .atomic)
+        guard isPlayableAudioFile(at: cached) else {
+            try? FileManager.default.removeItem(at: cached)
+            throw ElevenLabsError.invalidResponse
+        }
         return cached
+    }
+
+    private func isPlayableAudioFile(at url: URL) -> Bool {
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let size = attrs[.size] as? Int, size > 256
+        else { return false }
+        guard let player = try? AVAudioPlayer(contentsOf: url), player.duration > 0.05 else {
+            return false
+        }
+        return true
     }
 }

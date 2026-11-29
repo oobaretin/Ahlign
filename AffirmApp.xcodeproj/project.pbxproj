@@ -23,6 +23,8 @@
 		A1000000000000000000000F /* ReferenceMeditationImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* ReferenceMeditationImageView.swift */; };
 		A10000000000000000000013 /* MeditationChakraLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* MeditationChakraLayout.swift */; };
 		A10000000000000000000014 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* DesignTokens.swift */; };
+		A10000000000000000000020 /* MotionTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* MotionTokens.swift */; };
+		A10000000000000000000021 /* HapticFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* HapticFeedback.swift */; };
 		A10000000000000000000015 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* OnboardingView.swift */; };
 		A10000000000000000000016 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* SettingsView.swift */; };
 		A10000000000000000000017 /* RepetitionProgressRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* RepetitionProgressRing.swift */; };
@@ -52,6 +54,8 @@
 		A20000000000000000000010 /* ReferenceMeditationImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReferenceMeditationImageView.swift; sourceTree = "<group>"; };
 		A20000000000000000000013 /* MeditationChakraLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeditationChakraLayout.swift; sourceTree = "<group>"; };
 		A20000000000000000000014 /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
+		A20000000000000000000020 /* MotionTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionTokens.swift; sourceTree = "<group>"; };
+		A20000000000000000000021 /* HapticFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticFeedback.swift; sourceTree = "<group>"; };
 		A20000000000000000000015 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000000017 /* RepetitionProgressRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepetitionProgressRing.swift; sourceTree = "<group>"; };
@@ -113,6 +117,8 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000014 /* DesignTokens.swift */,
+				A20000000000000000000020 /* MotionTokens.swift */,
+				A20000000000000000000021 /* HapticFeedback.swift */,
 			);
 			path = Theme;
 			sourceTree = "<group>";
@@ -198,6 +204,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A60000000000000000000003 /* Build configuration list for PBXNativeTarget "AffirmApp" */;
 			buildPhases = (
+				A50000000000000000000004 /* Embed ElevenLabs Secrets */,
 				A50000000000000000000002 /* Sources */,
 				A30000000000000000000001 /* Frameworks */,
 				A50000000000000000000003 /* Resources */,
@@ -255,6 +262,26 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		A50000000000000000000004 /* Embed ElevenLabs Secrets */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/Configuration/Secrets.xcconfig",
+			);
+			name = "Embed ElevenLabs Secrets";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/ElevenLabsSecrets.plist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/AffirmApp/Scripts/embed-elevenlabs-secrets.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		A50000000000000000000002 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -276,6 +303,8 @@
 				A1000000000000000000000F /* ReferenceMeditationImageView.swift in Sources */,
 				A10000000000000000000013 /* MeditationChakraLayout.swift in Sources */,
 				A10000000000000000000014 /* DesignTokens.swift in Sources */,
+				A10000000000000000000020 /* MotionTokens.swift in Sources */,
+				A10000000000000000000021 /* HapticFeedback.swift in Sources */,
 				A10000000000000000000015 /* OnboardingView.swift in Sources */,
 				A10000000000000000000016 /* SettingsView.swift in Sources */,
 				A10000000000000000000017 /* RepetitionProgressRing.swift in Sources */,

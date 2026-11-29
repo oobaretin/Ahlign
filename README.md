@@ -1,66 +1,92 @@
 # Ahlign (AffirmApp)
 
-Guided **Root → Crown** chakra meditation for iOS. Pick affirmations and repetition counts per chakra, pulse-and-glow visuals sync with voice, then a completion screen with all chakras lit, a golden flower, and pulsating rays.
+Guided **Root → Crown** meditation for **iOS 17+**: affirmations, pulse-and-glow visuals, optional **ElevenLabs** voice (premium), and a completion moment with all centers lit.
 
 ## Requirements
 
-- Xcode **16+** (Swift 6 package with iOS application product)
-- iOS **17+**
-- Optional: [ElevenLabs](https://elevenlabs.io) API key for calm TTS (falls back to **AVSpeechSynthesizer**)
+- **Xcode 15+** (project is `AffirmApp.xcodeproj`)
+- **iOS 17+**
+- [ElevenLabs](https://elevenlabs.io) API key for affirmation voice when subscribed (no system TTS fallback)
 
 ## Open & run
 
-1. Open **`AffirmApp.xcodeproj`** in Xcode (not only the `affirmapp` folder — otherwise the toolbar may show **No Scheme**).
-2. Select your **Team** on the AffirmApp target (Signing & Capabilities) if needed.
+1. Open **`AffirmApp.xcodeproj`** in Xcode (not only the repo folder — otherwise the toolbar may show **No Scheme**).
+2. Set your **Team** on the AffirmApp target if needed.
 3. Choose the **AffirmApp** scheme and an iPhone simulator.
 4. Run (⌘R).
 
+**CLI build:**
+
+```bash
+xcodebuild -scheme AffirmApp -destination 'generic/platform=iOS Simulator' build
+```
+
 ## ElevenLabs (shipping)
 
-End users do not see API keys in Settings. The target is already linked to **`Configuration/Secrets.xcconfig`** (gitignored):
+End users do not enter API keys in release. The target links **`Configuration/Secrets.xcconfig`** (gitignored):
 
-1. Open `Configuration/Secrets.xcconfig` and set `INFOPLIST_KEY_ElevenLabsAPIKey = your_key_here` (no quotes).
-2. Rebuild the app. Premium voice turns on automatically when the key is non-empty.
-3. **Debug:** you can still paste a key in Settings; it is stored in **Keychain**, not UserDefaults.
+1. Copy `Configuration/Secrets.example.xcconfig` → `Secrets.xcconfig` if needed.
+2. Set `INFOPLIST_KEY_ElevenLabsAPIKey = sk_…` (no quotes) from [ElevenLabs API keys](https://elevenlabs.io/app/settings/api-keys).
+3. **Product → Clean Build Folder**, then run. Voice uses the embedded key when premium is active.
 
-**Voice ID** defaults to `45UYeUCUrGxt4rWuj2Ir`. Never commit `Secrets.xcconfig`.
+**Voice ID** defaults to `45UYeUCUrGxt4rWuj2Ir`. **Debug:** Settings → *Advanced audio* can override via Keychain. Never commit `Secrets.xcconfig`.
 
-Audio is cached under the app caches directory.
+Playback prefers **AVAudioEngine**, then **AVAudioPlayer**, then **AVPlayer** (simulator-friendly). Audio is cached under Caches.
 
 ## Subscriptions (StoreKit 2)
 
-Local testing uses **`Configuration/Products.storekit`** (3-day free trial on monthly & yearly). In **App Store Connect**, create subscription group `ahlign_premium` with matching product IDs:
+Local testing: **`Configuration/Products.storekit`** (3-day trial on monthly & yearly). In **Scheme → Run → Options**, set **StoreKit Configuration** to that file.
 
-- `com.affirmapp.ChakraAffirmations.premium.monthly` — **3-day free trial**, then monthly
-- `com.affirmapp.ChakraAffirmations.premium.yearly` — **3-day free trial**, then yearly
+| Product ID | Notes |
+|------------|--------|
+| `com.affirmapp.ChakraAffirmations.premium.monthly` | 3-day trial, then monthly |
+| `com.affirmapp.ChakraAffirmations.premium.yearly` | 3-day trial, then yearly |
 
-Default local test prices: **$9.99/month**, **$59.99/year** (set the same in App Store Connect). **Begin journey** and **ElevenLabs voice** require an active subscription or trial. Sandbox Apple ID for purchase testing.
+**Begin journey** and **ElevenLabs voice** require an active subscription or trial. Use a Sandbox Apple ID for purchase tests.
 
-## Flow
+## App flow
 
-1. **Home** — preview figure, **Begin journey**
-2. **Configure** — affirmation picker + repetitions (1–99) per chakra, subtitles, voice
-3. **Session** — automatic repetitions with pulse/glow; completed chakras stay fully lit
-4. **Complete** — all seven chakras, flower glow, radiating rays
+| Screen | What you do |
+|--------|-------------|
+| **Launch splash** | Short breathe on return visits |
+| **Onboarding** | First run only — Listen / Glow / Ready (skippable) |
+| **Home** | Preview figure, journey summary, **Begin journey** (bottom); **slider** = customize, **gear** = settings |
+| **Customize** | One center at a time — affirmation, repetitions; **Save & continue** |
+| **Session** | Pulse, voice, pause / next; dimmed chrome during pulse |
+| **Complete** | Mask reveal, journey count, **Done** or **Journey again** |
+| **Paywall** | Plans + single subscribe CTA; redacted loading while StoreKit loads |
+
+## UI / UX
+
+Shared tokens live under **`AffirmApp/Theme/`**:
+
+- **`DesignTokens.swift`** — spacing, type, surfaces, touch targets (44pt / 52pt primary buttons)
+- **`MotionTokens.swift`** + **`A11y`** — durations, springs, **Reduce Motion** helpers
+- **`HapticFeedback.swift`** — success / light feedback on key actions
+
+Principles used across screens: one primary CTA per screen, thumb-zone bottom bars, staged focus, `.redacted` while subscription metadata loads, VoiceOver labels on main actions.
 
 ## Project layout
 
 ```
 affirmapp/
 ├── AffirmApp.xcodeproj
+├── Configuration/          # Secrets (gitignored), StoreKit config
 ├── README.md
 └── AffirmApp/
     ├── AffirmAppApp.swift
     ├── Models/
     ├── ViewModels/
     ├── Services/
+    ├── Theme/
     ├── Views/
+    ├── Scripts/            # embed-elevenlabs-secrets.sh
     └── Resources/Assets.xcassets
 ```
 
 ## Security & privacy
 
-- Native **iOS** app only: no server database, login, or multi-user data.
-- **ElevenLabs:** affirmation text is sent to `api.elevenlabs.io` over HTTPS when premium voice is on.
-- **API keys:** Not written to UserDefaults; debug keys use **Keychain**. Release builds may use `Configuration/Secrets.example.xcconfig` → `Secrets.xcconfig` (gitignored). Keys embedded in the app binary can still be extracted—use a **backend TTS proxy** for high-assurance shipping.
+- **On-device** session data: `UserDefaults` + Keychain (`SessionStore`); no account server.
+- **ElevenLabs:** affirmation text is sent to `api.elevenlabs.io` over HTTPS when premium voice runs.
+- Keys in the binary can be extracted — use a **backend TTS proxy** for high-assurance production.
 - Never commit `Secrets.xcconfig`, `.env`, or live API keys.

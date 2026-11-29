@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 @MainActor
 final class SessionViewModel: ObservableObject {
@@ -50,11 +49,20 @@ final class SessionViewModel: ObservableObject {
         saveSetup()
     }
 
+    func resetConfigurationsToDefaults() {
+        configurations = ChakraConfiguration.defaultConfigurations()
+        saveSetup()
+    }
+
     func configuration(for step: ChakraStep) -> ChakraConfiguration {
         configurations.first { $0.step == step }!
     }
 
     func startSession() {
+        settings.hydrateCredentialFromSecureStores()
+        if settings.voiceEnabled, settings.elevenLabsAPIKey.isEmpty {
+            statusBanner = "No API key in this build — Clean Build after saving Secrets.xcconfig"
+        }
         saveSetup()
         cancelSessionWork()
         currentStep = .root
@@ -86,7 +94,7 @@ final class SessionViewModel: ObservableObject {
             statusBanner = "Paused"
         } else {
             statusBanner = nil
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            HapticFeedback.light.play()
         }
     }
 
@@ -94,7 +102,7 @@ final class SessionViewModel: ObservableObject {
         guard isSessionActive, !showCompletion, !isPreparing else { return }
         audioPlayer.stop()
         pulseTask?.cancel()
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        HapticFeedback.light.play()
         skipCurrentRepetition = true
     }
 
@@ -173,45 +181,54 @@ final class SessionViewModel: ObservableObject {
         switch result {
         case .success:
             break
-        case .fellBackToSystemVoice:
-            statusBanner = "Using built-in voice"
-            Task {
-                try? await Task.sleep(for: .seconds(2.5))
-                if statusBanner == "Using built-in voice" { statusBanner = nil }
-            }
         case .silentTiming:
             if !settings.voiceEnabled {
                 statusBanner = "Silent mode"
+            }
+        case .voiceUnavailable(let reason):
+            switch reason {
+            case .premiumRequired:
+                statusBanner = "Premium required for ElevenLabs voice"
+            case .missingAPIKey:
+                statusBanner = "ElevenLabs key missing — Clean Build after Secrets.xcconfig"
+            case .elevenLabsFailed:
+                statusBanner = "Voice playback failed — rebuild app or check network"
+            }
+            Task {
+                try? await Task.sleep(for: .seconds(3.5))
+                statusBanner = nil
             }
         }
     }
 
     private func triggerPulse() async {
-        let reduceMotion = UIAccessibility.isReduceMotionEnabled
-        if reduceMotion {
-            withAnimation(.easeInOut(duration: 0.35)) {
+        if A11y.prefersReducedMotion {
+            withAnimation(MotionTokens.Ease.feedback) {
                 pulseGlow = 1.0
                 pulseScale = 1.0
             }
             return
         }
 
-        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        HapticFeedback.soft.play()
         pulseTask?.cancel()
+        let pulseIn = MotionTokens.Duration.pulseIn
+        let pulseHold = MotionTokens.Duration.pulseHold
+        let pulseOut = MotionTokens.Duration.pulseOut
         pulseTask = Task {
-            withAnimation(.easeInOut(duration: 0.45)) {
+            withAnimation(.easeInOut(duration: pulseIn)) {
                 pulseScale = 1.12
                 pulseGlow = 1.0
             }
-            try? await Task.sleep(for: .milliseconds(450))
+            try? await Task.sleep(for: .milliseconds(Int(pulseIn * 1000)))
             guard !Task.isCancelled else { return }
-            withAnimation(.easeInOut(duration: 0.55)) {
+            withAnimation(.easeInOut(duration: pulseHold)) {
                 pulseScale = 0.94
                 pulseGlow = 0.55
             }
-            try? await Task.sleep(for: .milliseconds(550))
+            try? await Task.sleep(for: .milliseconds(Int(pulseHold * 1000)))
             guard !Task.isCancelled else { return }
-            withAnimation(.easeInOut(duration: 0.4)) {
+            withAnimation(.easeInOut(duration: pulseOut)) {
                 pulseScale = 1.0
                 pulseGlow = 0.75
             }
@@ -224,7 +241,7 @@ final class SessionViewModel: ObservableObject {
         completedSteps.insert(currentStep)
         pulseScale = 1.0
         pulseGlow = 1.0
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        HapticFeedback.success.play()
 
         glowPhase = .transitioning
         try? await Task.sleep(for: .milliseconds(900))
