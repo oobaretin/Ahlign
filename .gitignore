@@ -6,6 +6,7 @@ build/
 xcuserdata/
 *.xccheckout
 .cursor/debug-*.log
+docs/screenshots/export/
 
 # Secrets & local env
 .env

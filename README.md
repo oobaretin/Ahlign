@@ -86,7 +86,7 @@ affirmapp/
 
 ## Release path
 
-Follow in order: [`docs/testflight-checklist.md`](docs/testflight-checklist.md) → screenshots [`docs/screenshots-checklist.md`](docs/screenshots-checklist.md) → privacy labels [`docs/app-privacy-asc.md`](docs/app-privacy-asc.md) → review notes [`docs/app-review-notes.md`](docs/app-review-notes.md). Key rotation: [`docs/key-rotation.md`](docs/key-rotation.md).
+Follow in order: [`docs/testflight-checklist.md`](docs/testflight-checklist.md) → **ASC copy** [`docs/app-store-metadata.md`](docs/app-store-metadata.md) → **screenshots** [`docs/screenshots-workflow.md`](docs/screenshots-workflow.md) → privacy [`docs/app-privacy-asc.md`](docs/app-privacy-asc.md) → review notes [`docs/app-review-notes.md`](docs/app-review-notes.md). Key rotation: [`docs/key-rotation.md`](docs/key-rotation.md).
 
 ## Legal (App Store)
 
