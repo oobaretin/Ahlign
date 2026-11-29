@@ -48,6 +48,7 @@ struct SettingsView: View {
             sessionSection
             defaultsSection
             accessibilitySection
+            legalSection
             #if DEBUG
             advancedAudioSection
             #endif
@@ -155,6 +156,19 @@ struct SettingsView: View {
             Text("Defaults")
         } footer: {
             Text("Used when you reset or apply defaults from Customize.")
+        }
+    }
+
+    private var legalSection: some View {
+        Section {
+            if let privacy = AppLegalLinks.privacyPolicyURL {
+                Link("Privacy Policy", destination: privacy)
+            }
+            if let terms = AppLegalLinks.termsOfUseURL {
+                Link("Terms of Use", destination: terms)
+            }
+        } header: {
+            Text("Legal")
         }
     }
 

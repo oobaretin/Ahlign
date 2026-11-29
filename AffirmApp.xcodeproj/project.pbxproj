@@ -25,6 +25,7 @@
 		A10000000000000000000014 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* DesignTokens.swift */; };
 		A10000000000000000000020 /* MotionTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* MotionTokens.swift */; };
 		A10000000000000000000021 /* HapticFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* HapticFeedback.swift */; };
+		A10000000000000000000022 /* AppLegalLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* AppLegalLinks.swift */; };
 		A10000000000000000000015 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* OnboardingView.swift */; };
 		A10000000000000000000016 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* SettingsView.swift */; };
 		A10000000000000000000017 /* RepetitionProgressRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* RepetitionProgressRing.swift */; };
@@ -56,6 +57,7 @@
 		A20000000000000000000014 /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
 		A20000000000000000000020 /* MotionTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionTokens.swift; sourceTree = "<group>"; };
 		A20000000000000000000021 /* HapticFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticFeedback.swift; sourceTree = "<group>"; };
+		A20000000000000000000022 /* AppLegalLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLegalLinks.swift; sourceTree = "<group>"; };
 		A20000000000000000000015 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000000017 /* RepetitionProgressRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepetitionProgressRing.swift; sourceTree = "<group>"; };
@@ -119,6 +121,7 @@
 				A20000000000000000000014 /* DesignTokens.swift */,
 				A20000000000000000000020 /* MotionTokens.swift */,
 				A20000000000000000000021 /* HapticFeedback.swift */,
+				A20000000000000000000022 /* AppLegalLinks.swift */,
 			);
 			path = Theme;
 			sourceTree = "<group>";
@@ -305,6 +308,7 @@
 				A10000000000000000000014 /* DesignTokens.swift in Sources */,
 				A10000000000000000000020 /* MotionTokens.swift in Sources */,
 				A10000000000000000000021 /* HapticFeedback.swift in Sources */,
+				A10000000000000000000022 /* AppLegalLinks.swift in Sources */,
 				A10000000000000000000015 /* OnboardingView.swift in Sources */,
 				A10000000000000000000016 /* SettingsView.swift in Sources */,
 				A10000000000000000000017 /* RepetitionProgressRing.swift in Sources */,

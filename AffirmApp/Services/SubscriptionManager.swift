@@ -50,8 +50,12 @@ final class SubscriptionManager: ObservableObject {
             let loaded = try await Product.products(for: PremiumProductID.all)
             products = loaded.sorted { $0.price < $1.price }
             if products.isEmpty {
+                #if DEBUG
                 purchaseError =
                     "No plans loaded. In Xcode: Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration → Products.storekit, then run again."
+                #else
+                purchaseError = "Could not load subscription options. Check your connection and try again."
+                #endif
             } else if selectedProduct == nil {
                 selectedProductID = PremiumProductID.yearly
             }

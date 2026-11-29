@@ -84,6 +84,11 @@ affirmapp/
     └── Resources/Assets.xcassets
 ```
 
+## Legal (App Store)
+
+- Draft policies: [`docs/privacy.md`](docs/privacy.md), [`docs/terms.md`](docs/terms.md)
+- In-app links use `AppLegalLinks.swift` — **replace URLs** with your hosted HTTPS pages before submission (GitHub `blob` links are OK for early TestFlight only).
+
 ## Security & privacy
 
 - **On-device** session data: `UserDefaults` + Keychain (`SessionStore`); no account server.

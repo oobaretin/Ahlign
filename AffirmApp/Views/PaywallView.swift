@@ -165,10 +165,16 @@ struct PaywallView: View {
             Label("Plans unavailable", systemImage: "wifi.exclamationmark")
                 .font(DesignTokens.Typography.subhead.weight(.semibold))
                 .foregroundStyle(DesignTokens.secondaryTextOnDark)
-            Text("For testing: Xcode → Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration → Products.storekit")
-                .font(DesignTokens.Typography.caption)
-                .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
-                .multilineTextAlignment(.center)
+            Group {
+                #if DEBUG
+                Text("For testing: Xcode → Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration → Products.storekit")
+                #else
+                Text("Check your internet connection and try again.")
+                #endif
+            }
+            .font(DesignTokens.Typography.caption)
+            .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+            .multilineTextAlignment(.center)
             Button("Try again") {
                 Task { await subscriptions.refresh() }
             }
@@ -237,10 +243,12 @@ struct PaywallView: View {
             .disabled(isRestoring || isPurchasing)
             .accessibilityHint("Checks your Apple ID for an existing subscription")
 
-            Text(legalCopy)
+            Text(subscriptionDisclosure)
                 .font(.caption2)
                 .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.38))
                 .multilineTextAlignment(.center)
+
+            legalLinksRow
         }
         .padding(.horizontal, DesignTokens.horizontalPadding)
         .padding(.top, DesignTokens.stackSpacing)
@@ -271,8 +279,24 @@ struct PaywallView: View {
         return "Subscribe"
     }
 
-    private var legalCopy: String {
-        "Payment is charged to your Apple ID. Trial converts to a subscription unless canceled at least 24 hours before it ends. Manage in Settings → Apple ID → Subscriptions."
+    private var subscriptionDisclosure: String {
+        "Payment is charged to your Apple ID. Subscriptions auto-renew until canceled. Free trial converts to a paid plan unless canceled at least 24 hours before trial ends. Manage in Settings → Apple ID → Subscriptions."
+    }
+
+    @ViewBuilder
+    private var legalLinksRow: some View {
+        if AppLegalLinks.hasHostedLegalPages {
+            HStack(spacing: DesignTokens.sectionSpacing) {
+                if let privacy = AppLegalLinks.privacyPolicyURL {
+                    Link("Privacy Policy", destination: privacy)
+                }
+                if let terms = AppLegalLinks.termsOfUseURL {
+                    Link("Terms of Use", destination: terms)
+                }
+            }
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+        }
     }
 
     // MARK: - Actions
