@@ -1,10 +1,10 @@
 import Foundation
 
-/// Host these documents on a public HTTPS URL before App Store submission, then update the URLs below.
-/// Default links point at the GitHub repo docs until you publish your own domain.
+/// Public legal pages. Enable GitHub Pages: repo Settings → Pages → Build from `main` / `docs`.
+/// Or replace with your custom domain before App Store submission.
 enum AppLegalLinks {
-    static let privacyPolicyURL = URL(string: "https://github.com/oobaretin/Ahlign/blob/main/docs/privacy.md")
-    static let termsOfUseURL = URL(string: "https://github.com/oobaretin/Ahlign/blob/main/docs/terms.md")
+    static let privacyPolicyURL = URL(string: "https://oobaretin.github.io/Ahlign/privacy")
+    static let termsOfUseURL = URL(string: "https://oobaretin.github.io/Ahlign/terms")
 
     static var hasHostedLegalPages: Bool {
         privacyPolicyURL != nil && termsOfUseURL != nil
