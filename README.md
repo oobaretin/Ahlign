@@ -50,11 +50,12 @@ Local testing: **`Configuration/Products.storekit`** (3-day trial on monthly & y
 |--------|-------------|
 | **Launch splash** | Short breathe on return visits |
 | **Onboarding** | First run only — Listen / Glow / Ready (skippable) |
-| **Home** | Preview figure, journey summary, **Begin journey** (bottom); **slider** = customize, **gear** = settings |
+| **Home** | Streak + last journey, preview figure, **Begin journey** (bottom); **slider** = customize, **gear** = settings |
 | **Customize** | One center at a time — affirmation, repetitions; **Save & continue** |
 | **Session** | Pulse, voice, pause / next; dimmed chrome during pulse |
 | **Complete** | Mask reveal, journey count, **Done** or **Journey again** |
 | **Paywall** | Plans + single subscribe CTA; redacted loading while StoreKit loads |
+| **Settings → Habit** | Optional **daily reminder** (local notification) |
 
 ## UI / UX
 

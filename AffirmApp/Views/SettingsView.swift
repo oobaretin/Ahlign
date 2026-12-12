@@ -7,6 +7,7 @@ struct SettingsView: View {
     @State private var debugAPIKey = ""
     @State private var isRestoring = false
     @State private var showAdvancedAudio = false
+    @State private var remindersDenied = false
 
     private var subscriptionPlaceholder: Bool {
         subscriptions.isLoading && !subscriptions.hasPremiumAccess
@@ -40,12 +41,25 @@ struct SettingsView: View {
         .onChange(of: viewModel.settings.tapToAdvance) { _, _ in viewModel.saveSetup() }
         .onChange(of: viewModel.settings.affirmationIntervalSeconds) { _, _ in viewModel.saveSetup() }
         .onChange(of: viewModel.settings.defaultRepetitionsPerChakra) { _, _ in viewModel.saveSetup() }
+        .onChange(of: viewModel.settings.dailyReminderEnabled) { _, enabled in
+            viewModel.saveSetup()
+            Task { await syncDailyReminder(preferEnabled: enabled) }
+        }
+        .onChange(of: viewModel.settings.reminderHour) { _, _ in
+            viewModel.saveSetup()
+            Task { await syncDailyReminder(preferEnabled: viewModel.settings.dailyReminderEnabled) }
+        }
+        .onChange(of: viewModel.settings.reminderMinute) { _, _ in
+            viewModel.saveSetup()
+            Task { await syncDailyReminder(preferEnabled: viewModel.settings.dailyReminderEnabled) }
+        }
     }
 
-  private var settingsList: some View {
+    private var settingsList: some View {
         List {
             subscriptionSection
             sessionSection
+            reminderSection
             defaultsSection
             accessibilitySection
             legalSection
@@ -134,6 +148,47 @@ struct SettingsView: View {
         } footer: {
             Text("Voice uses ElevenLabs when you’re subscribed and the API key is set in Secrets.xcconfig.")
         }
+    }
+
+    private var reminderSection: some View {
+        Section {
+            Toggle("Daily reminder", isOn: $viewModel.settings.dailyReminderEnabled)
+                .accessibilityHint("Local notification to return for a journey")
+
+            if viewModel.settings.dailyReminderEnabled {
+                DatePicker(
+                    "Reminder time",
+                    selection: reminderTimeBinding,
+                    displayedComponents: .hourAndMinute
+                )
+                .accessibilityLabel("Daily reminder time")
+            }
+        } header: {
+            Text("Habit")
+        } footer: {
+            if remindersDenied {
+                Text("Notifications are off. Enable them for Ahlign in Settings → Notifications.")
+                    .foregroundStyle(DesignTokens.destructive.opacity(0.9))
+            } else {
+                Text("A gentle nudge to open Ahlign — no account required.")
+            }
+        }
+    }
+
+    private var reminderTimeBinding: Binding<Date> {
+        Binding(
+            get: {
+                var parts = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+                parts.hour = viewModel.settings.reminderHour
+                parts.minute = viewModel.settings.reminderMinute
+                return Calendar.current.date(from: parts) ?? Date()
+            },
+            set: { newValue in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: newValue)
+                viewModel.settings.reminderHour = parts.hour ?? 8
+                viewModel.settings.reminderMinute = parts.minute ?? 0
+            }
+        )
     }
 
     private var defaultsSection: some View {
@@ -255,5 +310,26 @@ struct SettingsView: View {
         if subscriptions.hasPremiumAccess {
             HapticFeedback.success.play()
         }
+    }
+
+    private func syncDailyReminder(preferEnabled: Bool) async {
+        let settings = viewModel.settings
+        guard preferEnabled else {
+            remindersDenied = false
+            await NotificationScheduler.syncDailyReminder(enabled: false, hour: 0, minute: 0)
+            return
+        }
+
+        let granted = await NotificationScheduler.requestAuthorization()
+        remindersDenied = !granted
+        if granted {
+            HapticFeedback.success.play()
+        }
+
+        await NotificationScheduler.syncDailyReminder(
+            enabled: settings.dailyReminderEnabled && granted,
+            hour: settings.reminderHour,
+            minute: settings.reminderMinute
+        )
     }
 }

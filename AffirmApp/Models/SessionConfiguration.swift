@@ -40,6 +40,9 @@ struct AppSettings: Codable {
     var defaultRepetitionsPerChakra: Int = 7
     /// Pause between affirmations (seconds), after voice or during silent mode.
     var affirmationIntervalSeconds: Double = 2.0
+    var dailyReminderEnabled: Bool = false
+    var reminderHour: Int = 8
+    var reminderMinute: Int = 0
 
     enum CodingKeys: String, CodingKey {
         case voiceEnabled
@@ -49,6 +52,9 @@ struct AppSettings: Codable {
         case tapToAdvance
         case defaultRepetitionsPerChakra
         case affirmationIntervalSeconds
+        case dailyReminderEnabled
+        case reminderHour
+        case reminderMinute
     }
 
     mutating func hydrateCredentialFromSecureStores() {
@@ -74,6 +80,9 @@ struct AppSettings: Codable {
 
 struct SessionStats: Codable {
     var completedJourneys: Int = 0
+    /// Start of the calendar day (local) when the user last finished a full journey.
+    var lastJourneyDay: Date?
+    var currentStreakDays: Int = 0
 }
 
 enum SessionStore {
@@ -162,10 +171,38 @@ enum SessionStore {
         UserDefaults.standard.set(data, forKey: statsKey)
     }
 
-    static func recordJourneyCompleted() {
+    static func recordJourneyCompleted(at date: Date = Date()) {
         var stats = loadStats()
         stats.completedJourneys += 1
+
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: date)
+
+        if let lastDay = stats.lastJourneyDay {
+            let lastStart = calendar.startOfDay(for: lastDay)
+            if lastStart == today {
+                // Same calendar day — streak unchanged.
+            } else if let yesterday = calendar.date(byAdding: .day, value: -1, to: today),
+                      lastStart == yesterday {
+                stats.currentStreakDays = max(1, stats.currentStreakDays) + 1
+            } else {
+                stats.currentStreakDays = 1
+            }
+        } else {
+            stats.currentStreakDays = 1
+        }
+
+        stats.lastJourneyDay = today
         saveStats(stats)
+    }
+}
+
+extension SessionStats {
+    var lastJourneyRelativeLabel: String? {
+        guard let lastJourneyDay else { return nil }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .short
+        return formatter.localizedString(for: lastJourneyDay, relativeTo: Date())
     }
 }
 

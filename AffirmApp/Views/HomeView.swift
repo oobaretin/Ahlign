@@ -54,7 +54,13 @@ struct HomeView: View {
             .onChange(of: subscriptions.hasPremiumAccess) { _, hasAccess in
                 viewModel.hasPremiumAccess = hasAccess
             }
+            .onChange(of: showSession) { _, isShowing in
+                if !isShowing {
+                    viewModel.stats = SessionStore.loadStats()
+                }
+            }
             .onAppear {
+                viewModel.stats = SessionStore.loadStats()
                 Task {
                     await subscriptions.refresh()
                     viewModel.hasPremiumAccess = subscriptions.hasPremiumAccess
@@ -83,7 +89,7 @@ struct HomeView: View {
                 .padding(.horizontal, DesignTokens.horizontalPadding)
                 .padding(.top, DesignTokens.tightSpacing)
 
-            journeysStat
+            habitStats
                 .padding(.horizontal, DesignTokens.horizontalPadding)
 
             Spacer(minLength: DesignTokens.stackSpacing)
@@ -161,19 +167,49 @@ struct HomeView: View {
     }
 
     @ViewBuilder
-    private var journeysStat: some View {
+    private var habitStats: some View {
         if metadataPlaceholder {
-            Text("Journeys completed: 0")
-                .font(DesignTokens.Typography.caption)
-                .foregroundStyle(DesignTokens.secondaryTextOnDark)
-                .redacted(reason: .placeholder)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        } else if viewModel.stats.completedJourneys > 0 {
-            Text("Journeys completed: \(viewModel.stats.completedJourneys)")
-                .font(DesignTokens.Typography.caption)
-                .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.85))
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
+                Text("Streak · 0 days")
+                Text("Last journey · —")
+            }
+            .font(DesignTokens.Typography.caption)
+            .foregroundStyle(DesignTokens.secondaryTextOnDark)
+            .redacted(reason: .placeholder)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else if hasHabitStats {
+            VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
+                if viewModel.stats.currentStreakDays > 0 {
+                    Text(streakLine)
+                        .font(DesignTokens.Typography.caption.weight(.semibold))
+                        .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                }
+                if let relative = viewModel.stats.lastJourneyRelativeLabel {
+                    Text("Last journey · \(relative)")
+                        .font(DesignTokens.Typography.caption)
+                        .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.75))
+                }
+                if viewModel.stats.completedJourneys > 0 {
+                    Text("\(viewModel.stats.completedJourneys) journeys completed")
+                        .font(DesignTokens.Typography.caption)
+                        .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
+    }
+
+    private var hasHabitStats: Bool {
+        viewModel.stats.currentStreakDays > 0
+            || viewModel.stats.lastJourneyDay != nil
+            || viewModel.stats.completedJourneys > 0
+    }
+
+    private var streakLine: String {
+        let days = viewModel.stats.currentStreakDays
+        let unit = days == 1 ? "day" : "days"
+        return "Streak · \(days) \(unit)"
     }
 
     private var sessionSummaryBlock: some View {
