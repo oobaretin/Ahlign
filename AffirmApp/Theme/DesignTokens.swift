@@ -29,9 +29,9 @@ enum DesignTokens {
     static let surfaceOnDark = Color.white.opacity(0.08)
 
     enum Typography {
-        static let screenTitle = Font.system(size: 22, weight: .bold, design: .rounded)
-        static let sessionPhase = Font.system(size: 13, weight: .semibold, design: .rounded)
-        static let affirmation = Font.system(size: 20, weight: .medium, design: .default)
+        static let screenTitle = Font.system(.title2, design: .rounded).weight(.bold)
+        static let sessionPhase = Font.system(.subheadline, design: .rounded).weight(.semibold)
+        static let affirmation = Font.system(.title3).weight(.medium)
         static let caption = Font.caption
         static let subhead = Font.subheadline
     }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var subscriptions: SubscriptionManager
+    @EnvironmentObject private var networkMonitor: NetworkMonitor
     @StateObject private var viewModel = SessionViewModel()
     @State private var showSession = false
     @State private var showPaywall = false
@@ -91,6 +92,12 @@ struct HomeView: View {
 
             habitStats
                 .padding(.horizontal, DesignTokens.horizontalPadding)
+
+            if !networkMonitor.isConnected {
+                OfflineBanner()
+                    .padding(.horizontal, DesignTokens.horizontalPadding)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
 
             Spacer(minLength: DesignTokens.stackSpacing)
 

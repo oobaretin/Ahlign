@@ -61,7 +61,11 @@ final class SessionViewModel: ObservableObject {
     func startSession() {
         settings.hydrateCredentialFromSecureStores()
         if settings.voiceEnabled, settings.elevenLabsAPIKey.isEmpty {
+            #if DEBUG
             statusBanner = "No API key in this build — Clean Build after saving Secrets.xcconfig"
+            #else
+            statusBanner = "Voice is unavailable in this build."
+            #endif
         }
         saveSetup()
         cancelSessionWork()
@@ -190,7 +194,11 @@ final class SessionViewModel: ObservableObject {
             case .premiumRequired:
                 statusBanner = "Premium required for ElevenLabs voice"
             case .missingAPIKey:
+                #if DEBUG
                 statusBanner = "ElevenLabs key missing — Clean Build after Secrets.xcconfig"
+                #else
+                statusBanner = "Voice is unavailable. Check your connection or try again later."
+                #endif
             case .elevenLabsFailed:
                 statusBanner = "Voice playback failed — rebuild app or check network"
             }

@@ -11,6 +11,7 @@ Use this when filling **App Privacy** in App Store Connect. Adjust if your pract
 | **Contact info** | No | — | No | |
 | **Health / Fitness** | No | — | No | Wellness content, not HealthKit |
 | **Other data** | Optional | See below | No | Affirmation **text** sent to ElevenLabs when premium voice is on |
+| **Product interaction** (optional) | No server | — | No | Streak/journey stats and reminder prefs stay **on device** only |
 
 ## Third-party data sharing
 

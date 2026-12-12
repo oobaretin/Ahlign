@@ -146,7 +146,11 @@ struct SettingsView: View {
         } header: {
             Text("Session")
         } footer: {
+            #if DEBUG
             Text("Voice uses ElevenLabs when you’re subscribed and the API key is set in Secrets.xcconfig.")
+            #else
+            Text("Voice uses ElevenLabs when you’re subscribed.")
+            #endif
         }
     }
 

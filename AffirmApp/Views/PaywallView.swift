@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PaywallView: View {
     @ObservedObject var subscriptions: SubscriptionManager
+    @EnvironmentObject private var networkMonitor: NetworkMonitor
     @Environment(\.dismiss) private var dismiss
     var allowsDismiss: Bool = true
 
@@ -31,6 +32,10 @@ struct PaywallView: View {
 
                 ScrollView {
                     VStack(spacing: DesignTokens.sectionSpacing) {
+                        if !networkMonitor.isConnected {
+                            OfflineBanner()
+                                .padding(.horizontal, DesignTokens.horizontalPadding)
+                        }
                         headerBlock
                         benefitsList
                         planSection
