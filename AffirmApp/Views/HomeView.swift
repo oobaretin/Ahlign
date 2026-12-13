@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct HomeView: View {
+    @Namespace private var journeyFigureNamespace
+
     @EnvironmentObject private var subscriptions: SubscriptionManager
     @EnvironmentObject private var networkMonitor: NetworkMonitor
     @StateObject private var viewModel = SessionViewModel()
@@ -51,13 +53,22 @@ struct HomeView: View {
                     LaunchSplashView()
                         .transition(.opacity)
                 }
+
+                if showSession {
+                    MeditationPlayerView(
+                        viewModel: viewModel,
+                        isPresented: $showSession,
+                        figureNamespace: journeyFigureNamespace
+                    )
+                    .transition(.opacity)
+                    .zIndex(1)
+                }
             }
             .preferredColorScheme(.dark)
             .safeAreaInset(edge: .bottom, spacing: DesignTokens.tightSpacing) {
-                homeBottomStack
-            }
-            .fullScreenCover(isPresented: $showSession) {
-                MeditationPlayerView(viewModel: viewModel)
+                if showJourneyPanel {
+                    homeBottomStack
+                }
             }
             .fullScreenCover(isPresented: $showOnboarding) {
                 OnboardingView(isPresented: $showOnboarding, onComplete: {
@@ -105,40 +116,53 @@ struct HomeView: View {
     }
 
     private var mainContent: some View {
-        VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
-            headerRow
-                .padding(.horizontal, DesignTokens.horizontalPadding)
-                .padding(.top, DesignTokens.tightSpacing)
-                .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
-                .motionAnimation(MotionTokens.Ease.feedback, value: isEnteringJourney)
-
-            if !networkMonitor.isConnected {
-                OfflineBanner()
+        GeometryReader { geo in
+            let figureHeight = DesignTokens.JourneyLayout.resolvedFigureHeight(
+                availableHeight: geo.size.height,
+                reservedBottom: estimatedHomeBottomReserve
+            )
+            VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
+                headerRow
                     .padding(.horizontal, DesignTokens.horizontalPadding)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-            }
+                    .padding(.top, DesignTokens.tightSpacing)
+                    .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
+                    .motionAnimation(MotionTokens.Ease.feedback, value: isEnteringJourney)
 
-            homeFigureBlock
-                .padding(.horizontal, DesignTokens.horizontalPadding * 0.5)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                if !networkMonitor.isConnected {
+                    OfflineBanner()
+                        .padding(.horizontal, DesignTokens.horizontalPadding)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+
+                if !showSession {
+                    homeFigureBlock(layoutHeight: figureHeight)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                } else {
+                    Spacer(minLength: 0)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private var homeFigureBlock: some View {
-        MeditationFigureView(
-            activeStep: .root,
-            lockedIDs: [],
-            pulseScale: isEnteringJourney ? 1.06 : 1,
-            pulseGlow: homePulse,
-            showAllLocked: false,
-            style: .homePreview
-        )
-        .frame(maxWidth: .infinity, maxHeight: 520)
-        .scaleEffect(isEnteringJourney ? 1.02 : 1)
-        .motionAnimation(MotionTokens.Ease.pulse, value: isEnteringJourney)
-        .accessibilityHidden(metadataPlaceholder)
-        .accessibilityLabel("Chakra journey preview from root to crown")
+    /// Approximate bottom inset (drawer peek + caption + button) for SE figure sizing.
+    private var estimatedHomeBottomReserve: CGFloat { 228 }
+
+    private func homeFigureBlock(layoutHeight: CGFloat) -> some View {
+        JourneyChakraFigure(namespace: journeyFigureNamespace, layoutHeight: layoutHeight) {
+            MeditationFigureView(
+                activeStep: .root,
+                lockedIDs: [],
+                pulseScale: isEnteringJourney ? 1.06 : 1,
+                pulseGlow: homePulse,
+                showAllLocked: false,
+                style: .homePreview
+            )
+            .scaleEffect(isEnteringJourney ? 1.02 : 1)
+            .motionAnimation(MotionTokens.Ease.pulse, value: isEnteringJourney)
+            .accessibilityHidden(metadataPlaceholder)
+            .accessibilityLabel("Chakra journey preview from root to crown")
+        }
     }
 
     private var headerRow: some View {
@@ -205,31 +229,27 @@ struct HomeView: View {
 
     private var homeBottomStack: some View {
         VStack(alignment: .leading, spacing: DesignTokens.stackSpacing) {
-            if showJourneyPanel {
-                HomeJourneyDetailsDrawer(
-                    detent: $homeJourneyDetent,
-                    viewModel: viewModel,
-                    metadataPlaceholder: metadataPlaceholder
-                )
-                .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
-                .motionAnimation(MotionTokens.Ease.feedback, value: isEnteringJourney)
-            }
+            HomeJourneyDetailsDrawer(
+                detent: $homeJourneyDetent,
+                viewModel: viewModel,
+                metadataPlaceholder: metadataPlaceholder
+            )
+            .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
+            .motionAnimation(MotionTokens.Ease.feedback, value: isEnteringJourney)
 
-            homeBottomBar
+            homePrimaryActions
         }
         .padding(.horizontal, DesignTokens.horizontalPadding)
         .padding(.top, DesignTokens.stackSpacing)
         .padding(.bottom, DesignTokens.sectionSpacing)
         .background {
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .opacity(0.35)
-                .ignoresSafeArea(edges: .bottom)
+            BottomChromeScrim()
         }
     }
 
-    private var homeBottomBar: some View {
-        VStack(alignment: .leading, spacing: DesignTokens.stackSpacing) {
+    /// Duration caption sits directly above **Begin journey**.
+    private var homePrimaryActions: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
             durationCaption
                 .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
                 .motionAnimation(MotionTokens.Ease.feedback, value: isEnteringJourney)
@@ -249,13 +269,6 @@ struct HomeView: View {
             .disabled(isEnteringJourney)
             .accessibilityLabel("Begin chakra journey from root to crown")
             .accessibilityHint(subscriptions.hasPremiumAccess ? "Starts your meditation session" : "Opens subscription options")
-
-            if !subscriptions.hasPremiumAccess, !metadataPlaceholder {
-                Text("Premium includes ElevenLabs voice")
-                    .font(DesignTokens.Typography.caption)
-                    .foregroundStyle(DesignTokens.tertiaryTextOnDark)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
         }
     }
 
@@ -308,7 +321,13 @@ struct HomeView: View {
         Task {
             try? await Task.sleep(for: .milliseconds(1300))
             viewModel.startSession()
-            showSession = true
+            if let transition = A11y.animation(MotionTokens.Ease.standard) {
+                withAnimation(transition) {
+                    showSession = true
+                }
+            } else {
+                showSession = true
+            }
             isEnteringJourney = false
             startHomeBreathing()
         }

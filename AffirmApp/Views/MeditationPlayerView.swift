@@ -2,7 +2,12 @@ import SwiftUI
 
 struct MeditationPlayerView: View {
     @ObservedObject var viewModel: SessionViewModel
-    @Environment(\.dismiss) private var dismiss
+    @Binding var isPresented: Bool
+    var figureNamespace: Namespace.ID?
+
+    private var estimatedBottomChromeHeight: CGFloat {
+        viewModel.settings.tapToAdvance ? 168 : 120
+    }
     @State private var showEndConfirm = false
     @State private var preparePulse: CGFloat = 0.45
     @State private var pausePressed = false
@@ -31,7 +36,11 @@ struct MeditationPlayerView: View {
                 stepTintGradient.ignoresSafeArea()
 
                 if viewModel.showCompletion {
-                    CompletionView(viewModel: viewModel)
+                    CompletionView(
+                        viewModel: viewModel,
+                        isPresented: $isPresented,
+                        figureNamespace: figureNamespace
+                    )
                 } else if viewModel.isPreparing {
                     preparingOverlay
                 } else {
@@ -53,24 +62,30 @@ struct MeditationPlayerView: View {
     }
 
     private var preparingOverlay: some View {
-        VStack(spacing: DesignTokens.sectionSpacing) {
-            MeditationFigureView(
-                activeStep: .root,
-                lockedIDs: [],
-                pulseScale: 1.08,
-                pulseGlow: preparePulse,
-                showAllLocked: false,
-                style: .seated
+        GeometryReader { geo in
+            let figureHeight = DesignTokens.JourneyLayout.resolvedFigureHeight(
+                availableHeight: geo.size.height,
+                reservedBottom: estimatedBottomChromeHeight
             )
-            .frame(maxHeight: 380)
-            .padding(.horizontal, DesignTokens.horizontalPadding)
-            .onAppear { startPrepareBreathing() }
+            VStack(spacing: DesignTokens.sectionSpacing) {
+                JourneyChakraFigure(namespace: figureNamespace, layoutHeight: figureHeight) {
+                    MeditationFigureView(
+                        activeStep: .root,
+                        lockedIDs: [],
+                        pulseScale: 1.08,
+                        pulseGlow: preparePulse,
+                        showAllLocked: false,
+                        style: .seated
+                    )
+                    .onAppear { startPrepareBreathing() }
+                }
 
-            Text("Settle in…")
+                Text("Settle in…")
                 .font(DesignTokens.Typography.subhead)
                 .foregroundStyle(DesignTokens.secondaryTextOnDark)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func startPrepareBreathing() {
@@ -84,47 +99,52 @@ struct MeditationPlayerView: View {
     }
 
     private var sessionContent: some View {
-        VStack(spacing: 0) {
-            sessionTopBar
-                .padding(.horizontal, DesignTokens.horizontalPadding)
-                .padding(.top, DesignTokens.stackSpacing)
-                .opacity(chromeFocusOpacity)
-                .animation(MotionTokens.Ease.feedback, value: focusOnCenter)
-
-            phaseLabel
-                .padding(.top, DesignTokens.tightSpacing)
-                .opacity(chromeFocusOpacity)
-                .animation(MotionTokens.Ease.feedback, value: focusOnCenter)
-
-            MeditationFigureView(
-                activeStep: viewModel.currentStep,
-                lockedIDs: viewModel.lockedChakraIDs,
-                pulseScale: viewModel.pulseScale,
-                pulseGlow: viewModel.pulseGlow,
-                showAllLocked: false
+        GeometryReader { geo in
+            let figureHeight = DesignTokens.JourneyLayout.resolvedFigureHeight(
+                availableHeight: geo.size.height,
+                reservedBottom: estimatedBottomChromeHeight
             )
-            .frame(maxHeight: 400)
-            .padding(.horizontal, DesignTokens.horizontalPadding)
-            .padding(.top, DesignTokens.tightSpacing)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                if viewModel.settings.tapToAdvance {
-                    viewModel.advanceToNextRepetition()
-                }
-            }
-            .accessibilityLabel("Meditation figure")
-            .accessibilityHint(viewModel.settings.tapToAdvance ? "Tap to advance to the next repetition" : "")
-
-            affirmationBlock
-                .padding(.horizontal, DesignTokens.horizontalPadding)
-                .padding(.top, DesignTokens.stackSpacing)
-
-            if viewModel.isPaused {
-                pausedBadge
+            VStack(spacing: 0) {
+                sessionTopBar
+                    .padding(.horizontal, DesignTokens.horizontalPadding)
                     .padding(.top, DesignTokens.stackSpacing)
-            }
+                    .opacity(chromeFocusOpacity)
+                    .animation(MotionTokens.Ease.feedback, value: focusOnCenter)
 
-            Spacer(minLength: DesignTokens.tightSpacing)
+                phaseLabel
+                    .padding(.top, DesignTokens.tightSpacing)
+                    .opacity(chromeFocusOpacity)
+                    .animation(MotionTokens.Ease.feedback, value: focusOnCenter)
+
+                JourneyChakraFigure(namespace: figureNamespace, layoutHeight: figureHeight) {
+                    MeditationFigureView(
+                        activeStep: viewModel.currentStep,
+                        lockedIDs: viewModel.lockedChakraIDs,
+                        pulseScale: viewModel.pulseScale,
+                        pulseGlow: viewModel.pulseGlow,
+                        showAllLocked: false
+                    )
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        if viewModel.settings.tapToAdvance {
+                            viewModel.advanceToNextRepetition()
+                        }
+                    }
+                    .accessibilityLabel("Meditation figure")
+                    .accessibilityHint(viewModel.settings.tapToAdvance ? "Tap to advance to the next repetition" : "")
+                }
+
+                affirmationBlock
+                    .padding(.horizontal, DesignTokens.horizontalPadding)
+                    .padding(.top, DesignTokens.JourneyLayout.affirmationBelowFigureSpacing)
+
+                if viewModel.isPaused {
+                    pausedBadge
+                        .padding(.top, DesignTokens.tightSpacing)
+                }
+
+                Spacer(minLength: 0)
+            }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             playerBottomChrome
@@ -132,14 +152,14 @@ struct MeditationPlayerView: View {
         .overlay(alignment: .top) {
             statusBannerOverlay
         }
-        .alert("End session?", isPresented: $showEndConfirm) {
+        .alert("End this journey?", isPresented: $showEndConfirm) {
             Button("Keep going", role: .cancel) {}
-            Button("End", role: .destructive) {
+            Button("End journey", role: .destructive) {
                 viewModel.endSession()
-                dismiss()
+                isPresented = false
             }
         } message: {
-            Text("Your progress in this journey will be lost.")
+            Text("Progress from this session won't be saved.")
         }
     }
 
@@ -148,9 +168,10 @@ struct MeditationPlayerView: View {
             progressDots
             Spacer(minLength: 0)
             RepetitionProgressRing(
-                current: viewModel.currentRepetition,
-                total: max(1, config.repetitionCount),
-                color: viewModel.currentStep.color
+                current: viewModel.journeyStepIndex,
+                total: SessionViewModel.journeyStepCount,
+                color: viewModel.currentStep.color,
+                kind: .journeyStep
             )
             Button {
                 showEndConfirm = true
@@ -159,28 +180,35 @@ struct MeditationPlayerView: View {
                     .font(.body.weight(.semibold))
                     .foregroundStyle(DesignTokens.secondaryTextOnDark)
                     .frame(width: DesignTokens.minTouchTarget, height: DesignTokens.minTouchTarget)
-                    .background(Color.white.opacity(0.06))
+                    .background(Color.white.opacity(0.08))
                     .clipShape(Circle())
             }
-            .accessibilityLabel("End session")
+            .accessibilityLabel("Close session")
+            .accessibilityHint("Asks before ending this journey")
         }
     }
 
     private var phaseLabel: some View {
-        Text("\(viewModel.currentStep.rawValue) · \(viewModel.currentStep.headerPhrase)")
-            .font(DesignTokens.Typography.sessionPhase)
-            .foregroundStyle(viewModel.currentStep.color)
-            .contentTransition(.numericText())
-            .id(viewModel.currentStep)
+        HStack(spacing: 0) {
+            Text("\(viewModel.currentStep.rawValue) · ")
+                .foregroundStyle(DesignTokens.secondaryTextOnDark)
+            Text(viewModel.currentStep.headerPhrase)
+                .foregroundStyle(viewModel.currentStep.color)
+        }
+        .font(DesignTokens.Typography.sessionPhase)
+        .contentTransition(.numericText())
+        .id(viewModel.currentStep)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Step \(viewModel.currentStep.rawValue) of 7, \(viewModel.currentStep.headerPhrase)")
     }
 
     private var affirmationBlock: some View {
         Text(config.affirmation.english)
-            .font(DesignTokens.Typography.affirmation)
+            .font(DesignTokens.Typography.sessionAffirmation)
             .multilineTextAlignment(.center)
             .foregroundStyle(DesignTokens.primaryTextOnDark)
-            .lineLimit(4)
-            .minimumScaleFactor(0.92)
+            .lineLimit(5)
+            .minimumScaleFactor(0.9)
             .accessibilityAddTraits(.isHeader)
             .id(config.selectedAffirmationID)
             .transition(.opacity.combined(with: .scale(scale: 0.98)))
@@ -198,29 +226,23 @@ struct MeditationPlayerView: View {
     }
 
     private var playerBottomChrome: some View {
-        VStack(spacing: DesignTokens.stackSpacing) {
-            HStack(spacing: DesignTokens.stackSpacing) {
-                pauseResumeButton
+        VStack(spacing: DesignTokens.tightSpacing) {
+            pauseResumeButton
 
-                if viewModel.settings.tapToAdvance {
-                    nextRepetitionButton
-                }
-            }
-
-            if !viewModel.settings.tapToAdvance {
+            if viewModel.settings.tapToAdvance {
+                skipRepetitionButton
+            } else {
                 Text("Enable tap-to-advance in Settings to skip ahead.")
                     .font(DesignTokens.Typography.caption)
-                    .foregroundStyle(DesignTokens.tertiaryTextOnDark)
+                    .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .padding(.horizontal, DesignTokens.horizontalPadding)
-        .padding(.top, DesignTokens.stackSpacing)
+        .padding(.top, DesignTokens.tightSpacing)
         .padding(.bottom, DesignTokens.sectionSpacing)
         .background {
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .opacity(0.35)
-                .ignoresSafeArea(edges: .bottom)
+            BottomChromeScrim()
         }
     }
 
@@ -248,7 +270,7 @@ struct MeditationPlayerView: View {
         .accessibilityLabel(viewModel.isPaused ? "Resume session" : "Pause session")
     }
 
-    private var nextRepetitionButton: some View {
+    private var skipRepetitionButton: some View {
         Button {
             nextPressed = true
             viewModel.advanceToNextRepetition()
@@ -257,15 +279,17 @@ struct MeditationPlayerView: View {
                 nextPressed = false
             }
         } label: {
-            Image(systemName: "forward.fill")
-                .font(.headline)
-                .frame(width: DesignTokens.primaryButtonMinHeight, height: DesignTokens.primaryButtonMinHeight)
+            Text("Skip")
+                .font(.subheadline.weight(.medium))
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: DesignTokens.minTouchTarget)
         }
         .buttonStyle(.bordered)
         .tint(DesignTokens.secondaryTextOnDark)
         .scaleEffect(nextPressed ? 0.97 : 1)
         .animation(MotionTokens.Spring.snap, value: nextPressed)
-        .accessibilityLabel("Next repetition")
+        .accessibilityLabel("Skip ahead")
+        .accessibilityHint("Moves to the next affirmation in this step")
     }
 
     @ViewBuilder
@@ -308,7 +332,7 @@ struct MeditationPlayerView: View {
         if step == viewModel.currentStep {
             return .white
         }
-        return .white.opacity(0.25)
+        return .white.opacity(0.38)
     }
 }
 
@@ -316,7 +340,10 @@ struct MeditationPlayerView: View {
 
 struct CompletionView: View {
     @ObservedObject var viewModel: SessionViewModel
-    @Environment(\.dismiss) private var dismiss
+    @Binding var isPresented: Bool
+    var figureNamespace: Namespace.ID?
+
+    private let estimatedBottomChromeHeight: CGFloat = 148
 
     @State private var donePressed = false
     @State private var againPressed = false
@@ -326,26 +353,26 @@ struct CompletionView: View {
     @State private var celebrationGlow: CGFloat = 0.72
     @State private var celebrationLitSteps: Set<Int> = []
     @State private var celebrationActiveStep: ChakraStep = .root
+    @State private var displayedStreakDays: Int = 0
     @State private var didRunEntrance = false
 
     var body: some View {
         ZStack {
             completionBackground
 
-            VStack(spacing: DesignTokens.tightSpacing) {
-                titleBlock
-                    .opacity(titleOpacity)
-                    .padding(.top, DesignTokens.stackSpacing)
-                    .padding(.bottom, DesignTokens.tightSpacing)
+            GeometryReader { geo in
+                let figureHeight = DesignTokens.JourneyLayout.resolvedFigureHeight(
+                    availableHeight: geo.size.height,
+                    reservedBottom: estimatedBottomChromeHeight + 72
+                )
+                VStack(spacing: DesignTokens.tightSpacing) {
+                    titleBlock
+                        .opacity(titleOpacity)
+                        .padding(.top, DesignTokens.stackSpacing)
+                        .padding(.bottom, DesignTokens.tightSpacing)
 
-                figureRevealBlock
-                    .padding(.horizontal, DesignTokens.horizontalPadding)
-                    .frame(maxHeight: .infinity)
-
-                completionSummaryCard
-                    .opacity(detailsOpacity)
-                    .padding(.horizontal, DesignTokens.horizontalPadding)
-                    .padding(.bottom, DesignTokens.tightSpacing)
+                    figureRevealBlock(layoutHeight: figureHeight)
+                }
             }
         }
         .safeAreaInset(edge: .bottom, spacing: DesignTokens.stackSpacing) {
@@ -391,25 +418,34 @@ struct CompletionView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private var figureRevealBlock: some View {
-        MeditationFigureView(
-            activeStep: celebrationActiveStep,
-            lockedIDs: celebrationPendingLockedIDs,
-            pulseScale: 1,
-            pulseGlow: celebrationGlow,
-            showAllLocked: false,
-            celebrationLitSteps: celebrationLitSteps
-        )
-        .frame(maxWidth: .infinity, maxHeight: 440)
-        .mask {
-            GeometryReader { geo in
-                let side = max(geo.size.width, geo.size.height) * 1.05
-                Circle()
-                    .frame(width: side * revealAmount, height: side * revealAmount)
-                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+    private func figureRevealBlock(layoutHeight: CGFloat) -> some View {
+        JourneyChakraFigure(namespace: figureNamespace, layoutHeight: layoutHeight) {
+            ZStack(alignment: .bottom) {
+                MeditationFigureView(
+                    activeStep: celebrationActiveStep,
+                    lockedIDs: celebrationPendingLockedIDs,
+                    pulseScale: 1,
+                    pulseGlow: celebrationGlow,
+                    showAllLocked: false,
+                    celebrationLitSteps: celebrationLitSteps
+                )
+                .mask {
+                    GeometryReader { geo in
+                        let side = max(geo.size.width, geo.size.height) * 1.05
+                        Circle()
+                            .frame(width: side * revealAmount, height: side * revealAmount)
+                            .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    }
+                }
+                .accessibilityLabel(completionFigureAccessibilityLabel)
+
+                completionSummaryOverlay
+                    .opacity(detailsOpacity)
+                    .padding(.horizontal, DesignTokens.horizontalPadding)
+                    .padding(.bottom, DesignTokens.stackSpacing)
             }
         }
-        .accessibilityLabel(completionFigureAccessibilityLabel)
+        .frame(maxHeight: .infinity)
     }
 
     private var celebrationPendingLockedIDs: Set<Int> {
@@ -429,16 +465,17 @@ struct CompletionView: View {
         return "Lighting centers from root to crown, \(celebrationLitSteps.count) of \(ChakraStep.allCases.count) complete"
     }
 
-    private var completionSummaryCard: some View {
+    private var completionSummaryOverlay: some View {
         VStack(spacing: DesignTokens.tightSpacing) {
             Text("You are aligned.")
-                .font(DesignTokens.Typography.affirmation)
+                .font(DesignTokens.Typography.sessionAffirmation)
                 .foregroundStyle(DesignTokens.primaryTextOnDark)
 
-            if let streakLine = completionStreakLine {
-                Text(streakLine)
+            if displayedStreakDays > 0 {
+                Text(streakLabel(for: displayedStreakDays))
                     .font(DesignTokens.Typography.caption.weight(.semibold))
                     .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                    .contentTransition(.numericText())
             }
 
             Text(journeyStatsLine)
@@ -447,22 +484,10 @@ struct CompletionView: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, DesignTokens.stackSpacing)
-        .padding(.horizontal, DesignTokens.horizontalPadding)
-        .background {
-            RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius, style: .continuous)
-                .fill(DesignTokens.surfaceOnDark)
-                .overlay {
-                    RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius, style: .continuous)
-                        .strokeBorder(.white.opacity(0.06), lineWidth: 1)
-                }
-        }
         .accessibilityElement(children: .combine)
     }
 
-    private var completionStreakLine: String? {
-        let days = viewModel.stats.currentStreakDays
-        guard days > 0 else { return nil }
+    private func streakLabel(for days: Int) -> String {
         let unit = days == 1 ? "day" : "days"
         return "Streak · \(days) \(unit)"
     }
@@ -503,7 +528,7 @@ struct CompletionView: View {
                 viewModel.endSession()
                 Task {
                     try? await Task.sleep(for: .milliseconds(Int(MotionTokens.Duration.feedback * 1000)))
-                    dismiss()
+                    isPresented = false
                 }
             } label: {
                 Text("Done")
@@ -521,10 +546,7 @@ struct CompletionView: View {
         .padding(.top, DesignTokens.stackSpacing)
         .padding(.bottom, DesignTokens.sectionSpacing)
         .background {
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .opacity(0.35)
-                .ignoresSafeArea(edges: .bottom)
+            BottomChromeScrim()
         }
     }
 
@@ -536,6 +558,7 @@ struct CompletionView: View {
         celebrationGlow = 0.72
         celebrationLitSteps = []
         celebrationActiveStep = .root
+        displayedStreakDays = 0
     }
 
     private func runEntranceSequence() {
@@ -546,6 +569,7 @@ struct CompletionView: View {
             celebrationGlow = 1
             celebrationLitSteps = Set(ChakraStep.allCases.map(\.rawValue))
             celebrationActiveStep = .crown
+            displayedStreakDays = viewModel.stats.currentStreakDays
             HapticFeedback.success.play()
             return
         }
@@ -569,6 +593,7 @@ struct CompletionView: View {
         Task {
             try? await Task.sleep(for: .milliseconds(320))
             await runChakraLightingSequence()
+            await runStreakCountUp()
             if let glowAnim = A11y.breatheLoopAnimation(duration: MotionTokens.Duration.breatheLoop) {
                 withAnimation(glowAnim) {
                     celebrationGlow = 0.95
@@ -583,6 +608,31 @@ struct CompletionView: View {
             } else {
                 detailsOpacity = 1
             }
+        }
+    }
+
+    private func runStreakCountUp() async {
+        let target = viewModel.stats.currentStreakDays
+        guard target > 0 else {
+            displayedStreakDays = 0
+            return
+        }
+        let start = max(0, target - 1)
+        displayedStreakDays = start
+        guard start < target else {
+            displayedStreakDays = target
+            return
+        }
+        try? await Task.sleep(for: .milliseconds(150))
+        for day in (start + 1)...target {
+            if let anim = A11y.animation(MotionTokens.Ease.feedback) {
+                withAnimation(anim) {
+                    displayedStreakDays = day
+                }
+            } else {
+                displayedStreakDays = day
+            }
+            try? await Task.sleep(for: .milliseconds(200))
         }
     }
 

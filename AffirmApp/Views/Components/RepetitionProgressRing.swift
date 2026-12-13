@@ -1,9 +1,22 @@
 import SwiftUI
 
 struct RepetitionProgressRing: View {
+    enum Kind {
+        case journeyStep
+        case repetition
+
+        var accessibilityPrefix: String {
+            switch self {
+            case .journeyStep: return "Step"
+            case .repetition: return "Repetition"
+            }
+        }
+    }
+
     let current: Int
     let total: Int
     let color: Color
+    var kind: Kind = .repetition
 
     private var progress: CGFloat {
         guard total > 0 else { return 0 }
@@ -23,6 +36,6 @@ struct RepetitionProgressRing: View {
                 .foregroundStyle(.white.opacity(0.85))
         }
         .frame(width: 44, height: 44)
-        .accessibilityLabel("Repetition \(current) of \(total)")
+        .accessibilityLabel("\(kind.accessibilityPrefix) \(current) of \(total)")
     }
 }

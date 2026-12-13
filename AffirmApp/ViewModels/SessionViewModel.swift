@@ -58,6 +58,11 @@ final class SessionViewModel: ObservableObject {
         configurations.first { $0.step == step }!
     }
 
+    /// Single source of truth for journey step UI (dots, phase label, progress ring).
+    var journeyStepIndex: Int { currentStep.rawValue }
+
+    static let journeyStepCount: Int = ChakraStep.allCases.count
+
     func startSession() {
         settings.hydrateCredentialFromSecureStores()
         if settings.voiceEnabled, settings.elevenLabsAPIKey.isEmpty {

@@ -35,7 +35,43 @@ enum DesignTokens {
         static let screenTitle = Font.system(.title2, design: .rounded).weight(.bold)
         static let sessionPhase = Font.system(.subheadline, design: .rounded).weight(.semibold)
         static let affirmation = Font.system(.title3).weight(.medium)
+        /// Journey player — larger, readable at a glance.
+        static let sessionAffirmation = Font.system(.title2).weight(.medium)
         static let caption = Font.caption
         static let subhead = Font.subheadline
+    }
+
+    /// Shared chakra figure layout (Home, Journey, End).
+    enum JourneyLayout {
+        /// Space between figure glow and affirmation copy.
+        static let affirmationBelowFigureSpacing: CGFloat = 12
+        static let figureGeometryID = "journeyChakraFigure"
+        /// Matches Home horizontal inset (`horizontalPadding * 0.5`).
+        static let figureHorizontalPadding: CGFloat = 10
+        static let figureMaxHeightCap: CGFloat = 520
+        static let figureMinHeight: CGFloat = 184
+        static let figureVerticalAnchor: UnitPoint = .center
+
+        static func resolvedFigureHeight(availableHeight: CGFloat, reservedBottom: CGFloat = 0) -> CGFloat {
+            let budget = availableHeight - reservedBottom - stackSpacing
+            let clamped = min(figureMaxHeightCap, budget)
+            return max(figureMinHeight, clamped)
+        }
+    }
+}
+
+/// Soft fade behind bottom CTAs (Home, Journey, End) instead of a material band.
+struct BottomChromeScrim: View {
+    var body: some View {
+        LinearGradient(
+            stops: [
+                .init(color: .clear, location: 0),
+                .init(color: Color.black.opacity(0.45), location: 0.4),
+                .init(color: Color.black.opacity(0.9), location: 1),
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .ignoresSafeArea(edges: .bottom)
     }
 }

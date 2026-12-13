@@ -51,7 +51,6 @@ struct HomeJourneyDetailsDrawer: View {
         }
         .frame(height: displayedHeight, alignment: .top)
         .clipped()
-        .padding(.horizontal, DesignTokens.horizontalPadding)
         .padding(.bottom, DesignTokens.tightSpacing)
         .background {
             RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius, style: .continuous)
