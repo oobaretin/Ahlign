@@ -53,7 +53,7 @@ struct PaywallView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Not now") { dismiss() }
                             .font(DesignTokens.Typography.subhead)
-                            .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.65))
+                            .foregroundStyle(DesignTokens.tertiaryTextOnDark)
                             .accessibilityLabel("Close without subscribing")
                     }
                 }
@@ -178,7 +178,7 @@ struct PaywallView: View {
                 #endif
             }
             .font(DesignTokens.Typography.caption)
-            .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+            .foregroundStyle(DesignTokens.tertiaryTextOnDark)
             .multilineTextAlignment(.center)
             Button("Try again") {
                 Task { await subscriptions.refresh() }
@@ -243,14 +243,14 @@ struct PaywallView: View {
                     }
                 }
                 .font(DesignTokens.Typography.subhead.weight(.medium))
-                .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.6))
+                .foregroundStyle(DesignTokens.tertiaryTextOnDark)
             }
             .disabled(isRestoring || isPurchasing)
             .accessibilityHint("Checks your Apple ID for an existing subscription")
 
             Text(subscriptionDisclosure)
                 .font(.caption2)
-                .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.38))
+                .foregroundStyle(DesignTokens.tertiaryTextOnDark)
                 .multilineTextAlignment(.center)
 
             legalLinksRow
@@ -300,7 +300,7 @@ struct PaywallView: View {
                 }
             }
             .font(.caption2.weight(.medium))
-            .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+            .foregroundStyle(DesignTokens.tertiaryTextOnDark)
         }
     }
 
@@ -372,7 +372,7 @@ struct PaywallView: View {
                     if let trial = product.trialDescription {
                         Text(trial)
                             .font(DesignTokens.Typography.caption)
-                            .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+                            .foregroundStyle(DesignTokens.tertiaryTextOnDark)
                     }
                 }
                 Spacer(minLength: 8)
@@ -380,7 +380,7 @@ struct PaywallView: View {
                     .font(.headline)
                     .foregroundStyle(DesignTokens.primaryTextOnDark)
                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(selected ? DesignTokens.accentPurple : DesignTokens.secondaryTextOnDark.opacity(0.35))
+                    .foregroundStyle(selected ? DesignTokens.accentPurple : DesignTokens.tertiaryTextOnDark)
                     .symbolEffect(.bounce, value: selected)
             }
             .padding(DesignTokens.stackSpacing)

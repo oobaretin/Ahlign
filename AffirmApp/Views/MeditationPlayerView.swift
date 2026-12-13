@@ -210,7 +210,7 @@ struct MeditationPlayerView: View {
             if !viewModel.settings.tapToAdvance {
                 Text("Enable tap-to-advance in Settings to skip ahead.")
                     .font(DesignTokens.Typography.caption)
-                    .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.45))
+                    .foregroundStyle(DesignTokens.tertiaryTextOnDark)
             }
         }
         .padding(.horizontal, DesignTokens.horizontalPadding)
@@ -324,27 +324,31 @@ struct CompletionView: View {
     @State private var titleOpacity: Double = 0
     @State private var detailsOpacity: Double = 0
     @State private var celebrationGlow: CGFloat = 0.72
+    @State private var celebrationLitSteps: Set<Int> = []
+    @State private var celebrationActiveStep: ChakraStep = .root
     @State private var didRunEntrance = false
 
     var body: some View {
         ZStack {
             completionBackground
 
-            VStack(spacing: DesignTokens.stackSpacing) {
+            VStack(spacing: DesignTokens.tightSpacing) {
                 titleBlock
                     .opacity(titleOpacity)
                     .padding(.top, DesignTokens.stackSpacing)
+                    .padding(.bottom, DesignTokens.tightSpacing)
 
                 figureRevealBlock
                     .padding(.horizontal, DesignTokens.horizontalPadding)
+                    .frame(maxHeight: .infinity)
 
-                detailsBlock
+                completionSummaryCard
                     .opacity(detailsOpacity)
-
-                Spacer(minLength: DesignTokens.sectionSpacing)
+                    .padding(.horizontal, DesignTokens.horizontalPadding)
+                    .padding(.bottom, DesignTokens.tightSpacing)
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .safeAreaInset(edge: .bottom, spacing: DesignTokens.stackSpacing) {
             completionBottomBar
                 .opacity(detailsOpacity)
         }
@@ -358,11 +362,23 @@ struct CompletionView: View {
     }
 
     private var completionBackground: some View {
-        LinearGradient(
-            colors: ChakraStep.allCases.map { $0.color.opacity(0.12) } + [Color.black],
-            startPoint: .top,
-            endPoint: .bottom
-        )
+        ZStack {
+            LinearGradient(
+                colors: ChakraStep.allCases.map { $0.color.opacity(0.12) } + [Color.black],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            RadialGradient(
+                colors: [
+                    ChakraStep.heart.color.opacity(0.14),
+                    ChakraStep.crown.color.opacity(0.08),
+                    .clear,
+                ],
+                center: UnitPoint(x: 0.5, y: 0.42),
+                startRadius: 24,
+                endRadius: 420
+            )
+        }
         .ignoresSafeArea()
     }
 
@@ -377,13 +393,14 @@ struct CompletionView: View {
 
     private var figureRevealBlock: some View {
         MeditationFigureView(
-            activeStep: .crown,
-            lockedIDs: Set(ChakraStep.allCases.map(\.rawValue)),
+            activeStep: celebrationActiveStep,
+            lockedIDs: celebrationPendingLockedIDs,
             pulseScale: 1,
             pulseGlow: celebrationGlow,
-            showAllLocked: true
+            showAllLocked: false,
+            celebrationLitSteps: celebrationLitSteps
         )
-        .frame(maxHeight: 400)
+        .frame(maxWidth: .infinity, maxHeight: 440)
         .mask {
             GeometryReader { geo in
                 let side = max(geo.size.width, geo.size.height) * 1.05
@@ -392,30 +409,69 @@ struct CompletionView: View {
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
             }
         }
-        .accessibilityLabel("All centers illuminated")
+        .accessibilityLabel(completionFigureAccessibilityLabel)
     }
 
-    private var detailsBlock: some View {
+    private var celebrationPendingLockedIDs: Set<Int> {
+        Set(
+            ChakraStep.allCases
+                .map(\.rawValue)
+                .filter { id in
+                    !celebrationLitSteps.contains(id) && id != celebrationActiveStep.rawValue
+                }
+        )
+    }
+
+    private var completionFigureAccessibilityLabel: String {
+        if celebrationLitSteps.count == ChakraStep.allCases.count {
+            return "All centers illuminated"
+        }
+        return "Lighting centers from root to crown, \(celebrationLitSteps.count) of \(ChakraStep.allCases.count) complete"
+    }
+
+    private var completionSummaryCard: some View {
         VStack(spacing: DesignTokens.tightSpacing) {
             Text("You are aligned.")
-                .font(DesignTokens.Typography.subhead)
-                .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                .font(DesignTokens.Typography.affirmation)
+                .foregroundStyle(DesignTokens.primaryTextOnDark)
+
+            if let streakLine = completionStreakLine {
+                Text(streakLine)
+                    .font(DesignTokens.Typography.caption.weight(.semibold))
+                    .foregroundStyle(DesignTokens.secondaryTextOnDark)
+            }
 
             Text(journeyStatsLine)
                 .font(DesignTokens.Typography.caption)
-                .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+                .foregroundStyle(DesignTokens.secondaryTextOnDark)
         }
         .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, DesignTokens.stackSpacing)
         .padding(.horizontal, DesignTokens.horizontalPadding)
+        .background {
+            RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius, style: .continuous)
+                .fill(DesignTokens.surfaceOnDark)
+                .overlay {
+                    RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius, style: .continuous)
+                        .strokeBorder(.white.opacity(0.06), lineWidth: 1)
+                }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var completionStreakLine: String? {
+        let days = viewModel.stats.currentStreakDays
+        guard days > 0 else { return nil }
+        let unit = days == 1 ? "day" : "days"
+        return "Streak · \(days) \(unit)"
     }
 
     private var journeyStatsLine: String {
         let count = viewModel.stats.completedJourneys
         let duration = viewModel.estimatedMinutes
-        if count <= 1 {
-            return "About \(duration) min this journey · \(count) journey completed"
-        }
-        return "About \(duration) min this journey · \(count) journeys completed"
+        let journeyWord = count == 1 ? "journey" : "journeys"
+        return "About \(duration) min · \(count) \(journeyWord) completed"
     }
 
     private var completionBottomBar: some View {
@@ -428,7 +484,7 @@ struct CompletionView: View {
                     againPressed = false
                 }
                 viewModel.restartSameSession()
-                didRunEntrance = false
+                resetCelebrationAnimation()
             } label: {
                 Text("Journey again")
                     .font(.subheadline.weight(.medium))
@@ -472,12 +528,25 @@ struct CompletionView: View {
         }
     }
 
+    private func resetCelebrationAnimation() {
+        didRunEntrance = false
+        revealAmount = 0.05
+        titleOpacity = 0
+        detailsOpacity = 0
+        celebrationGlow = 0.72
+        celebrationLitSteps = []
+        celebrationActiveStep = .root
+    }
+
     private func runEntranceSequence() {
         if A11y.prefersReducedMotion {
             revealAmount = 1
             titleOpacity = 1
             detailsOpacity = 1
             celebrationGlow = 1
+            celebrationLitSteps = Set(ChakraStep.allCases.map(\.rawValue))
+            celebrationActiveStep = .crown
+            HapticFeedback.success.play()
             return
         }
 
@@ -498,8 +567,8 @@ struct CompletionView: View {
         }
 
         Task {
-            try? await Task.sleep(for: .milliseconds(Int(MotionTokens.Duration.emphasis * 1000)))
-            HapticFeedback.soft.play()
+            try? await Task.sleep(for: .milliseconds(320))
+            await runChakraLightingSequence()
             if let glowAnim = A11y.breatheLoopAnimation(duration: MotionTokens.Duration.breatheLoop) {
                 withAnimation(glowAnim) {
                     celebrationGlow = 0.95
@@ -515,5 +584,33 @@ struct CompletionView: View {
                 detailsOpacity = 1
             }
         }
+    }
+
+    private func runChakraLightingSequence() async {
+        let stepIntervalMs = 380
+        for step in ChakraStep.allCases {
+            if let pulseAnim = A11y.animation(MotionTokens.Ease.feedback) {
+                withAnimation(pulseAnim) {
+                    celebrationActiveStep = step
+                }
+            } else {
+                celebrationActiveStep = step
+            }
+            try? await Task.sleep(for: .milliseconds(stepIntervalMs))
+
+            if let settleAnim = A11y.animation(MotionTokens.Ease.standard) {
+                withAnimation(settleAnim) {
+                    celebrationLitSteps.insert(step.rawValue)
+                }
+            } else {
+                celebrationLitSteps.insert(step.rawValue)
+            }
+
+            if step == .crown {
+                HapticFeedback.success.play()
+            }
+        }
+
+        celebrationActiveStep = .crown
     }
 }

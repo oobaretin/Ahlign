@@ -30,7 +30,7 @@ struct LaunchSplashView: View {
 
                 Text("Root → Crown")
                     .font(DesignTokens.Typography.subhead)
-                    .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+                    .foregroundStyle(DesignTokens.tertiaryTextOnDark)
 
                 ZStack {
                     Circle()

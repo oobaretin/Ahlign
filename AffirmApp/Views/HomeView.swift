@@ -11,20 +11,37 @@ struct HomeView: View {
     @State private var homePulse = 0.65
     @State private var isEnteringJourney = false
     @State private var beginPressed = false
+    @State private var homeJourneyDetent: HomeJourneyDetent = .peek
 
     private var metadataPlaceholder: Bool {
         subscriptions.isLoading
+    }
+
+    private var showJourneyPanel: Bool {
+        !showSplash && !showSession && !showOnboarding && !showPaywall
     }
 
     var body: some View {
         NavigationStack {
             ZStack {
                 Color.black.ignoresSafeArea()
-                LinearGradient(
-                    colors: [.purple.opacity(0.15), .black, .pink.opacity(0.08)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                ZStack {
+                    LinearGradient(
+                        colors: [.purple.opacity(0.15), .black, .pink.opacity(0.08)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    RadialGradient(
+                        colors: [
+                            ChakraStep.root.color.opacity(0.1),
+                            .purple.opacity(0.06),
+                            .clear,
+                        ],
+                        center: UnitPoint(x: 0.5, y: 0.44),
+                        startRadius: 20,
+                        endRadius: 380
+                    )
+                }
                 .ignoresSafeArea()
 
                 mainContent
@@ -36,8 +53,8 @@ struct HomeView: View {
                 }
             }
             .preferredColorScheme(.dark)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                homeBottomBar
+            .safeAreaInset(edge: .bottom, spacing: DesignTokens.tightSpacing) {
+                homeBottomStack
             }
             .fullScreenCover(isPresented: $showSession) {
                 MeditationPlayerView(viewModel: viewModel)
@@ -58,6 +75,9 @@ struct HomeView: View {
             .onChange(of: showSession) { _, isShowing in
                 if !isShowing {
                     viewModel.stats = SessionStore.loadStats()
+                }
+                if !isShowing {
+                    homeJourneyDetent = .peek
                 }
             }
             .onAppear {
@@ -85,13 +105,12 @@ struct HomeView: View {
     }
 
     private var mainContent: some View {
-        VStack(spacing: DesignTokens.stackSpacing) {
+        VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
             headerRow
                 .padding(.horizontal, DesignTokens.horizontalPadding)
                 .padding(.top, DesignTokens.tightSpacing)
-
-            habitStats
-                .padding(.horizontal, DesignTokens.horizontalPadding)
+                .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
+                .motionAnimation(MotionTokens.Ease.feedback, value: isEnteringJourney)
 
             if !networkMonitor.isConnected {
                 OfflineBanner()
@@ -99,27 +118,27 @@ struct HomeView: View {
                     .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
-            Spacer(minLength: DesignTokens.stackSpacing)
-
-            MeditationFigureView(
-                activeStep: .root,
-                lockedIDs: [],
-                pulseScale: isEnteringJourney ? 1.06 : 1,
-                pulseGlow: homePulse,
-                showAllLocked: false,
-                style: .homePreview
-            )
-            .frame(maxHeight: 400)
-            .padding(.horizontal, DesignTokens.horizontalPadding)
-            .scaleEffect(isEnteringJourney ? 1.02 : 1)
-            .motionAnimation(MotionTokens.Ease.pulse, value: isEnteringJourney)
-            .accessibilityHidden(metadataPlaceholder)
-
-            sessionSummaryBlock
-                .padding(.horizontal, DesignTokens.horizontalPadding)
-
-            Spacer(minLength: DesignTokens.sectionSpacing)
+            homeFigureBlock
+                .padding(.horizontal, DesignTokens.horizontalPadding * 0.5)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var homeFigureBlock: some View {
+        MeditationFigureView(
+            activeStep: .root,
+            lockedIDs: [],
+            pulseScale: isEnteringJourney ? 1.06 : 1,
+            pulseGlow: homePulse,
+            showAllLocked: false,
+            style: .homePreview
+        )
+        .frame(maxWidth: .infinity, maxHeight: 520)
+        .scaleEffect(isEnteringJourney ? 1.02 : 1)
+        .motionAnimation(MotionTokens.Ease.pulse, value: isEnteringJourney)
+        .accessibilityHidden(metadataPlaceholder)
+        .accessibilityLabel("Chakra journey preview from root to crown")
     }
 
     private var headerRow: some View {
@@ -128,89 +147,54 @@ struct HomeView: View {
                 Text("Ahlign")
                     .font(DesignTokens.Typography.screenTitle)
                     .foregroundStyle(DesignTokens.primaryTextOnDark)
-                durationSubtitle
+                homeHeaderStreakLine
             }
-            Spacer(minLength: DesignTokens.stackSpacing)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            homeToolbarMenu
+        }
+    }
+
+    private var homeToolbarMenu: some View {
+        Menu {
             NavigationLink {
                 SetupView(viewModel: viewModel)
             } label: {
-                Image(systemName: "slider.horizontal.3")
-                    .font(.body.weight(.medium))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(DesignTokens.secondaryTextOnDark)
-                    .frame(width: DesignTokens.minTouchTarget, height: DesignTokens.minTouchTarget)
-                    .contentShape(Rectangle())
+                Label("Customize affirmations", systemImage: "slider.horizontal.3")
             }
-            .accessibilityLabel("Customize affirmations")
-            .disabled(isEnteringJourney)
-            .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
 
             NavigationLink {
                 SettingsView(viewModel: viewModel)
             } label: {
-                Image(systemName: "gearshape")
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(DesignTokens.secondaryTextOnDark)
-                    .frame(width: DesignTokens.minTouchTarget, height: DesignTokens.minTouchTarget)
-                    .contentShape(Rectangle())
+                Label("Settings", systemImage: "gearshape")
             }
-            .accessibilityLabel("Settings")
-            .disabled(isEnteringJourney)
-            .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.title3.weight(.medium))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                .frame(minWidth: DesignTokens.minTouchTarget, minHeight: DesignTokens.minTouchTarget)
+                .contentShape(Rectangle())
         }
-    }
-
-    private var durationSubtitle: some View {
-        Group {
-            if metadataPlaceholder {
-                Text("Root → Crown · ~15 min")
-                    .redacted(reason: .placeholder)
-            } else {
-                Text("Root → Crown · ~\(viewModel.estimatedMinutes) min")
-            }
-        }
-        .font(DesignTokens.Typography.subhead)
-        .foregroundStyle(DesignTokens.secondaryTextOnDark)
+        .accessibilityLabel("More options")
+        .accessibilityHint("Customize affirmations or open settings")
+        .disabled(isEnteringJourney)
+        .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
     }
 
     @ViewBuilder
-    private var habitStats: some View {
+    private var homeHeaderStreakLine: some View {
         if metadataPlaceholder {
-            VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
-                Text("Streak · 0 days")
-                Text("Last journey · —")
-            }
-            .font(DesignTokens.Typography.caption)
-            .foregroundStyle(DesignTokens.secondaryTextOnDark)
-            .redacted(reason: .placeholder)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else if hasHabitStats {
-            VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
-                if viewModel.stats.currentStreakDays > 0 {
-                    Text(streakLine)
-                        .font(DesignTokens.Typography.caption.weight(.semibold))
-                        .foregroundStyle(DesignTokens.secondaryTextOnDark)
-                }
-                if let relative = viewModel.stats.lastJourneyRelativeLabel {
-                    Text("Last journey · \(relative)")
-                        .font(DesignTokens.Typography.caption)
-                        .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.75))
-                }
-                if viewModel.stats.completedJourneys > 0 {
-                    Text("\(viewModel.stats.completedJourneys) journeys completed")
-                        .font(DesignTokens.Typography.caption)
-                        .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
+            Text("Streak · 0 days")
+                .font(DesignTokens.Typography.caption.weight(.semibold))
+                .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                .redacted(reason: .placeholder)
+        } else if viewModel.stats.currentStreakDays > 0 {
+            Text(streakLine)
+                .font(DesignTokens.Typography.caption.weight(.semibold))
+                .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                .accessibilityLabel("Current streak, \(viewModel.stats.currentStreakDays) days")
         }
-    }
-
-    private var hasHabitStats: Bool {
-        viewModel.stats.currentStreakDays > 0
-            || viewModel.stats.lastJourneyDay != nil
-            || viewModel.stats.completedJourneys > 0
     }
 
     private var streakLine: String {
@@ -219,24 +203,37 @@ struct HomeView: View {
         return "Streak · \(days) \(unit)"
     }
 
-    private var sessionSummaryBlock: some View {
-        Group {
-            if metadataPlaceholder {
-                Text("Affirmation preview loading")
-                    .redacted(reason: .placeholder)
-            } else {
-                Text(sessionSummary)
+    private var homeBottomStack: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.stackSpacing) {
+            if showJourneyPanel {
+                HomeJourneyDetailsDrawer(
+                    detent: $homeJourneyDetent,
+                    viewModel: viewModel,
+                    metadataPlaceholder: metadataPlaceholder
+                )
+                .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
+                .motionAnimation(MotionTokens.Ease.feedback, value: isEnteringJourney)
             }
+
+            homeBottomBar
         }
-        .font(DesignTokens.Typography.caption)
-        .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
-        .multilineTextAlignment(.center)
-        .lineLimit(2)
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, DesignTokens.horizontalPadding)
+        .padding(.top, DesignTokens.stackSpacing)
+        .padding(.bottom, DesignTokens.sectionSpacing)
+        .background {
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .opacity(0.35)
+                .ignoresSafeArea(edges: .bottom)
+        }
     }
 
     private var homeBottomBar: some View {
-        VStack(spacing: DesignTokens.stackSpacing) {
+        VStack(alignment: .leading, spacing: DesignTokens.stackSpacing) {
+            durationCaption
+                .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
+                .motionAnimation(MotionTokens.Ease.feedback, value: isEnteringJourney)
+
             Button {
                 beginJourney()
             } label: {
@@ -256,23 +253,28 @@ struct HomeView: View {
             if !subscriptions.hasPremiumAccess, !metadataPlaceholder {
                 Text("Premium includes ElevenLabs voice")
                     .font(DesignTokens.Typography.caption)
-                    .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.5))
+                    .foregroundStyle(DesignTokens.tertiaryTextOnDark)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(.horizontal, DesignTokens.horizontalPadding)
-        .padding(.top, DesignTokens.stackSpacing)
-        .padding(.bottom, DesignTokens.sectionSpacing)
-        .background {
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .opacity(0.35)
-                .ignoresSafeArea(edges: .bottom)
+    }
+
+    private var durationCaption: some View {
+        Group {
+            if metadataPlaceholder {
+                Text("Root → Crown · ~15 min")
+                    .redacted(reason: .placeholder)
+            } else {
+                Text("Root → Crown · ~\(viewModel.estimatedMinutes) min")
+            }
         }
+        .font(DesignTokens.Typography.caption)
+        .foregroundStyle(DesignTokens.secondaryTextOnDark)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var beginButtonTitle: String {
         if isEnteringJourney { return "Starting…" }
-        if metadataPlaceholder { return "Begin journey" }
         return "Begin journey"
     }
 
@@ -310,12 +312,6 @@ struct HomeView: View {
             isEnteringJourney = false
             startHomeBreathing()
         }
-    }
-
-    private var sessionSummary: String {
-        let first = viewModel.configuration(for: .root).affirmation.english
-        let last = viewModel.configuration(for: .crown).affirmation.english
-        return "\(first) → … → \(last)"
     }
 
     private func startHomeBreathing() {

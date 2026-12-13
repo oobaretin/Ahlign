@@ -132,7 +132,7 @@ struct SettingsView: View {
                     .foregroundStyle(DesignTokens.primaryTextOnDark)
                 Text("\(viewModel.settings.affirmationIntervalSeconds, specifier: "%.1f") seconds")
                     .font(DesignTokens.Typography.caption)
-                    .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.65))
+                    .foregroundStyle(DesignTokens.tertiaryTextOnDark)
                     .contentTransition(.numericText())
                 Slider(
                     value: $viewModel.settings.affirmationIntervalSeconds,
@@ -244,7 +244,7 @@ struct SettingsView: View {
                     : "Off — Ahlign uses glow and breathe animations."
             )
             .font(DesignTokens.Typography.caption)
-            .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.75))
+            .foregroundStyle(DesignTokens.secondaryTextOnDark)
         } header: {
             Text("Accessibility")
         } footer: {
@@ -298,7 +298,7 @@ struct SettingsView: View {
 
             Text("API key is sk_… from ElevenLabs. Voice ID is \(ElevenLabsDefaults.voiceID).")
                 .font(DesignTokens.Typography.caption)
-                .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+                .foregroundStyle(DesignTokens.tertiaryTextOnDark)
         } header: {
             Text("Advanced audio (debug)")
         }

@@ -6,6 +6,8 @@ struct MeditationFigureView: View {
     var pulseScale: CGFloat
     var pulseGlow: CGFloat
     var showAllLocked: Bool
+    /// Steps that stay fully lit after the celebration sweep (root → crown).
+    var celebrationLitSteps: Set<Int> = []
     var style: MeditationFigureStyle = .seated
     /// Step digits beside symbols; journey progress uses the dot strip in the player instead.
     var showSideNumbers: Bool = false
@@ -59,8 +61,9 @@ struct MeditationFigureView: View {
                         in: CGSize(width: w, height: h),
                         useBustVectorLayout: useBustVectorLayout
                     )
-                    let isActive = step == activeStep && !showAllLocked && !isHome
-                    let isLocked = lockedIDs.contains(step.rawValue) || showAllLocked
+                    let isCelebrationLit = celebrationLitSteps.contains(step.rawValue)
+                    let isActive = step == activeStep && !showAllLocked && !isHome && !isCelebrationLit
+                    let isLocked = lockedIDs.contains(step.rawValue) || showAllLocked || isCelebrationLit
 
                     let symbolSize: CGFloat = {
                         if isHome { return 22 }
@@ -75,6 +78,7 @@ struct MeditationFigureView: View {
                     let showNumber = showSideNumbers && (isActive || isLocked || showAllLocked)
 
                     let lockedGlow: CGFloat = {
+                        if isCelebrationLit { return 1 }
                         guard isLocked, !isActive else { return 1 }
                         if activeStep.rawValue >= 6, !showAllLocked { return 0.55 }
                         return 0.85

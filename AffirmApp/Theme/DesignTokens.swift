@@ -24,7 +24,10 @@ enum DesignTokens {
     /// Dimmed secondary content during staged focus (principle 6).
     static let secondaryFocusOpacity: Double = 0.38
     static let primaryTextOnDark = Color.white
-    static let secondaryTextOnDark = Color.white.opacity(0.72)
+    /// ~4.5:1 contrast on true black (WCAG AA, body/caption).
+    static let secondaryTextOnDark = Color.white.opacity(0.78)
+    /// De-emphasized but still AA-friendly on black for caption-sized type.
+    static let tertiaryTextOnDark = Color.white.opacity(0.70)
     static let destructive = Color.red.opacity(0.92)
     static let surfaceOnDark = Color.white.opacity(0.08)
 

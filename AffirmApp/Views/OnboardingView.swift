@@ -95,7 +95,7 @@ struct OnboardingView: View {
                 finishOnboarding()
             }
             .font(DesignTokens.Typography.subhead.weight(.medium))
-            .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.6))
+            .foregroundStyle(DesignTokens.tertiaryTextOnDark)
             .frame(minHeight: DesignTokens.minTouchTarget)
             .accessibilityHint("Mark onboarding complete and continue to the app")
         }

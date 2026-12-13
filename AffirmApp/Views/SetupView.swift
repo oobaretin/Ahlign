@@ -55,7 +55,7 @@ struct SetupView: View {
         return VStack(spacing: 0) {
             Text("Tune one center at a time. Changes apply to your next journey.")
                 .font(DesignTokens.Typography.subhead)
-                .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+                .foregroundStyle(DesignTokens.tertiaryTextOnDark)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, DesignTokens.horizontalPadding)
                 .padding(.top, DesignTokens.tightSpacing)
@@ -129,7 +129,7 @@ struct SetupView: View {
             if affirmations.isEmpty {
                 Text("No affirmations for this step.")
                     .font(DesignTokens.Typography.caption)
-                    .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.6))
+                    .foregroundStyle(DesignTokens.tertiaryTextOnDark)
                     .padding(.vertical, DesignTokens.tightSpacing)
             } else {
                 VStack(spacing: DesignTokens.tightSpacing) {
@@ -173,7 +173,7 @@ struct SetupView: View {
         } label: {
             HStack(alignment: .top, spacing: DesignTokens.stackSpacing) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isSelected ? step.color : DesignTokens.secondaryTextOnDark.opacity(0.4))
+                    .foregroundStyle(isSelected ? step.color : DesignTokens.tertiaryTextOnDark)
                     .symbolEffect(.bounce, value: isSelected)
                 Text(affirmation.english)
                     .font(DesignTokens.Typography.caption)
@@ -193,7 +193,7 @@ struct SetupView: View {
         VStack(alignment: .leading, spacing: DesignTokens.stackSpacing) {
             Text("Repetitions")
                 .font(DesignTokens.Typography.caption)
-                .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.55))
+                .foregroundStyle(DesignTokens.tertiaryTextOnDark)
 
             HStack(spacing: DesignTokens.sectionSpacing) {
                 repetitionStepButton(symbol: "minus") {
@@ -217,7 +217,7 @@ struct SetupView: View {
 
                 Text("1–99")
                     .font(DesignTokens.Typography.caption)
-                    .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.45))
+                    .foregroundStyle(DesignTokens.tertiaryTextOnDark)
             }
         }
         .padding(DesignTokens.stackSpacing)
@@ -241,7 +241,7 @@ struct SetupView: View {
         VStack(spacing: DesignTokens.tightSpacing) {
             Text("About \(viewModel.estimatedMinutes) min for full journey")
                 .font(DesignTokens.Typography.caption)
-                .foregroundStyle(DesignTokens.secondaryTextOnDark.opacity(0.5))
+                .foregroundStyle(DesignTokens.tertiaryTextOnDark)
 
             Button {
                 saveAndContinue()
@@ -382,7 +382,7 @@ private struct SetupStepRail: View {
                     .frame(width: isSelected ? 14 : 10, height: isSelected ? 14 : 10)
                 Text("\(step.rawValue)")
                     .font(.caption2.weight(isSelected ? .bold : .medium))
-                    .foregroundStyle(isSelected ? DesignTokens.primaryTextOnDark : DesignTokens.secondaryTextOnDark.opacity(0.55))
+                    .foregroundStyle(isSelected ? DesignTokens.primaryTextOnDark : DesignTokens.tertiaryTextOnDark)
             }
             .frame(width: DesignTokens.minTouchTarget, height: DesignTokens.minTouchTarget)
             .background(
