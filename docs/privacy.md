@@ -1,8 +1,8 @@
-# Ahlign Privacy Policy
+# Halignd Privacy Policy
 
 **Last updated:** December 12, 2025
 
-Ahlign (“the app”) is a meditation and affirmations app for iOS. This policy describes what data the app handles.
+Halignd (“the app”) is a meditation and affirmations app for iOS. This policy describes what data the app handles.
 
 ## Summary
 

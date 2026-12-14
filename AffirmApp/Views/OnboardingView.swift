@@ -151,7 +151,7 @@ struct OnboardingView: View {
             .tint(DesignTokens.accentPurple)
             .scaleEffect(continuePressed ? 0.97 : 1)
             .animation(MotionTokens.Spring.snap, value: continuePressed)
-            .accessibilityLabel(page == pages.count - 1 ? "Begin using Ahlign" : "Continue onboarding")
+            .accessibilityLabel(page == pages.count - 1 ? "Begin using Halignd" : "Continue onboarding")
         }
         .padding(.horizontal, DesignTokens.horizontalPadding)
         .padding(.top, DesignTokens.stackSpacing)

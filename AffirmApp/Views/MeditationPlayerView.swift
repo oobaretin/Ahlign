@@ -385,7 +385,7 @@ struct CompletionView: View {
     }
 
     private var titleBlock: some View {
-        Text("Aligned")
+        Text("Halignd")
             .font(DesignTokens.Typography.screenTitle)
             .foregroundStyle(
                 LinearGradient(colors: ChakraStep.allCases.map(\.color), startPoint: .leading, endPoint: .trailing)

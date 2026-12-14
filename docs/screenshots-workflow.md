@@ -104,7 +104,7 @@ sips -z 2796 1290 wrong-size.png --out 01-home-6.7.png
 
 ## 6. Upload in App Store Connect
 
-1. **My Apps → Ahlign → iOS App → 1.0 Prepare for Submission**
+1. **My Apps → Halignd → iOS App → 1.0 Prepare for Submission**
 2. **App Previews and Screenshots** → select **iPhone 6.7"** (and other sizes).
 3. Drag PNGs in story order (01 Home → …).
 4. Repeat for **iPad Pro 12.9"** if listing on iPad.

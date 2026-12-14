@@ -2,8 +2,8 @@ import Foundation
 import StoreKit
 
 enum PremiumProductID {
-    static let monthly = "com.affirmapp.ChakraAffirmations.premium.monthly"
-    static let yearly = "com.affirmapp.ChakraAffirmations.premium.yearly"
+    static let monthly = "com.halignd.app.premium.monthly"
+    static let yearly = "com.halignd.app.premium.yearly"
     static let all = [monthly, yearly]
 }
 

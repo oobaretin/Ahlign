@@ -24,7 +24,7 @@ struct LaunchSplashView: View {
                     .shadow(color: DesignTokens.accentPurple.opacity(0.3), radius: 14, y: 4)
                     .accessibilityHidden(true)
 
-                Text("Ahlign")
+                Text("Halignd")
                     .font(DesignTokens.Typography.screenTitle)
                     .foregroundStyle(DesignTokens.primaryTextOnDark)
 
@@ -50,7 +50,7 @@ struct LaunchSplashView: View {
         .preferredColorScheme(.dark)
         .onAppear { runSplashEntrance() }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Ahlign, loading")
+        .accessibilityLabel("Halignd, loading")
     }
 
     private func runSplashEntrance() {

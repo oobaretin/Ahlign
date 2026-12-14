@@ -4,7 +4,7 @@ Copy the block below into **App Review Information → Notes** when you submit f
 
 ---
 
-**Ahlign** is a meditation app that guides users through a fixed **Root → Crown** affirmation journey with visuals and optional **text-to-speech** (ElevenLabs) for premium subscribers.
+**Halignd** is a meditation app that guides users through a fixed **Root → Crown** affirmation journey with visuals and optional **text-to-speech** (ElevenLabs) for premium subscribers.
 
 **No login** — all settings are stored on device.
 
@@ -17,7 +17,7 @@ Copy the block below into **App Review Information → Notes** when you submit f
 
 **Subscriptions:** Monthly and yearly auto-renewing plans with a 3-day trial. **Not now** dismisses the paywall; journey start requires an active trial or subscription.
 
-**Third party:** Affirmation text is sent to **ElevenLabs** only when voice is enabled and the user has premium. Privacy Policy: https://oobaretin.github.io/Ahlign/privacy
+**Third party:** Affirmation text is sent to **ElevenLabs** only when voice is enabled and the user has premium. Privacy Policy: https://oobaretin.github.io/Halignd/privacy
 
 **Demo / access:** No separate demo account. Reviewers can use App Store Sandbox subscription testing per Apple guidelines.
 

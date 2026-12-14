@@ -1,5 +1,5 @@
 {
-  "identifier" : "AHLIGN_PREMIUM",
+  "identifier" : "HALIGND_PREMIUM",
   "nonRenewingSubscriptions" : [
 
   ],
@@ -23,11 +23,11 @@
   },
   "subscriptionGroups" : [
     {
-      "id" : "ahlign_premium",
+      "id" : "halignd_premium",
       "localizations" : [
 
       ],
-      "name" : "Ahlign Premium",
+      "name" : "Halignd Premium",
       "subscriptions" : [
         {
           "adHocOffers" : [
@@ -53,10 +53,10 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.affirmapp.ChakraAffirmations.premium.monthly",
+          "productID" : "com.halignd.app.premium.monthly",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Monthly",
-          "subscriptionGroupID" : "ahlign_premium",
+          "subscriptionGroupID" : "halignd_premium",
           "type" : "RecurringSubscription",
           "winbackOffers" : [
 
@@ -86,10 +86,10 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.affirmapp.ChakraAffirmations.premium.yearly",
+          "productID" : "com.halignd.app.premium.yearly",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Yearly",
-          "subscriptionGroupID" : "ahlign_premium",
+          "subscriptionGroupID" : "halignd_premium",
           "type" : "RecurringSubscription",
           "winbackOffers" : [
 

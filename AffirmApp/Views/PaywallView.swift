@@ -79,9 +79,9 @@ struct PaywallView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .shadow(color: DesignTokens.accentPurple.opacity(0.35), radius: 16, y: 6)
                 .padding(.top, DesignTokens.tightSpacing)
-                .accessibilityLabel("Ahlign")
+                .accessibilityLabel("Halignd")
 
-            Text("Ahlign Premium")
+            Text("Halignd Premium")
                 .font(DesignTokens.Typography.screenTitle)
                 .foregroundStyle(DesignTokens.primaryTextOnDark)
 

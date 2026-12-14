@@ -1,7 +1,7 @@
 # App Store Connect metadata (paste-ready)
 
-Bundle ID: **`com.affirmapp.ChakraAffirmations`**  
-SKU (suggestion): **`ahlign-ios-001`**  
+Bundle ID: **`com.halignd.app`**  
+SKU (suggestion): **`halignd-ios-001`**  
 Primary language: **English (U.S.)**
 
 ---
@@ -10,7 +10,7 @@ Primary language: **English (U.S.)**
 
 | Field | Limit | Value |
 |--------|-------|--------|
-| **Name** | 30 | `Ahlign` |
+| **Name** | 30 | `Halignd` |
 | **Subtitle** | 30 | `Root to Crown affirmations` |
 | **Primary category** | — | **Health & Fitness** |
 | **Secondary category** | — | **Lifestyle** (optional) |
@@ -42,7 +42,7 @@ Primary language: **English (U.S.)**
 ## Description (up to 4000 characters)
 
 ```
-Ahlign is a calm, dark meditation ritual that walks you from Root to Crown—one center at a time.
+Halignd is a calm, dark meditation ritual that walks you from Root to Crown—one center at a time.
 
 Each step pairs a focused intention (I AM, I FEEL, I LOVE…) with affirmations you can customize. A glowing figure pulses with every repetition; completed centers stay lit as you rise through the journey.
 
@@ -84,9 +84,9 @@ meditation,affirmations,mindfulness,chakra,calm,voice,wellness,breath,spiritual,
 
 | Field | URL |
 |--------|-----|
-| **Support URL** | `https://github.com/oobaretin/Ahlign/issues` *(or your support page / email landing)* |
-| **Marketing URL** | `https://oobaretin.github.io/Ahlign/` *(after Pages enabled)* |
-| **Privacy Policy** | `https://oobaretin.github.io/Ahlign/privacy` |
+| **Support URL** | `https://github.com/oobaretin/Halignd/issues` *(or your support page / email landing)* |
+| **Marketing URL** | `https://oobaretin.github.io/Halignd/` *(after Pages enabled)* |
+| **Privacy Policy** | `https://oobaretin.github.io/Halignd/privacy` |
 
 **Copyright:** `2025 Your Name or Company`
 
@@ -105,9 +105,9 @@ meditation,affirmations,mindfulness,chakra,calm,voice,wellness,breath,spiritual,
 
 ## Subscriptions (In-App Purchases)
 
-Create group **`ahlign_premium`** (display name **Ahlign Premium**).
+Create group **`halignd_premium`** (display name **Halignd Premium**).
 
-### Monthly — `com.affirmapp.ChakraAffirmations.premium.monthly`
+### Monthly — `com.halignd.app.premium.monthly`
 
 | Field | Value |
 |--------|--------|
@@ -118,7 +118,7 @@ Create group **`ahlign_premium`** (display name **Ahlign Premium**).
 | **Display name (en-US)** | Monthly |
 | **Description (en-US)** | Monthly access to full journeys and premium voice. |
 
-### Yearly — `com.affirmapp.ChakraAffirmations.premium.yearly`
+### Yearly — `com.halignd.app.premium.yearly`
 
 | Field | Value |
 |--------|--------|

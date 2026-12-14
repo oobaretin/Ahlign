@@ -170,7 +170,7 @@ struct HomeView: View {
     private var headerRow: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
-                Text("Ahlign")
+                Text("Halignd")
                     .font(DesignTokens.Typography.screenTitle)
                     .foregroundStyle(DesignTokens.primaryTextOnDark)
                 homeHeaderStreakLine

@@ -1,12 +1,12 @@
-# Ahlign Terms of Use
+# Halignd Terms of Use
 
 **Last updated:** November 28, 2025
 
-By using Ahlign you agree to these terms.
+By using Halignd you agree to these terms.
 
 ## Service
 
-Ahlign provides guided affirmation journeys and optional premium voice features. Content is for personal wellness and is not medical or therapeutic advice.
+Halignd provides guided affirmation journeys and optional premium voice features. Content is for personal wellness and is not medical or therapeutic advice.
 
 ## Subscriptions
 

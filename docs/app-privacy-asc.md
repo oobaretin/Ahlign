@@ -20,7 +20,7 @@ Use this when filling **App Privacy** in App Store Connect. Adjust if your pract
 
 ## Privacy Policy URL
 
-https://oobaretin.github.io/Ahlign/privacy
+https://oobaretin.github.io/Halignd/privacy
 
 (Enable GitHub Pages from `/docs` — see `testflight-checklist.md`.)
 

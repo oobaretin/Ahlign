@@ -70,7 +70,7 @@ final class AffirmationAudioPlayer: ObservableObject {
 
     private func playbackCopyURL(for source: URL) throws -> URL {
         let dest = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ahlign-play-\(UUID().uuidString).mp3")
+            .appendingPathComponent("halignd-play-\(UUID().uuidString).mp3")
         if FileManager.default.fileExists(atPath: dest.path) {
             try FileManager.default.removeItem(at: dest)
         }

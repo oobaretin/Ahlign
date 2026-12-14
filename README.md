@@ -1,4 +1,4 @@
-# Ahlign (AffirmApp)
+# Halignd (AffirmApp)
 
 Guided **Root → Crown** meditation for **iOS 17+**: affirmations, pulse-and-glow visuals, optional **ElevenLabs** voice (premium), and a completion moment with all centers lit.
 
@@ -39,8 +39,10 @@ Local testing: **`Configuration/Products.storekit`** (3-day trial on monthly & y
 
 | Product ID | Notes |
 |------------|--------|
-| `com.affirmapp.ChakraAffirmations.premium.monthly` | 3-day trial, then monthly |
-| `com.affirmapp.ChakraAffirmations.premium.yearly` | 3-day trial, then yearly |
+| `com.halignd.app.premium.monthly` | 3-day trial, then monthly |
+| `com.halignd.app.premium.yearly` | 3-day trial, then yearly |
+
+Bundle ID: **`com.halignd.app`**. Subscription group: **`halignd_premium`**.
 
 **Begin journey** and **ElevenLabs voice** require an active subscription or trial. Use a Sandbox Apple ID for purchase tests.
 

@@ -7,7 +7,7 @@ final class NetworkMonitor: ObservableObject {
     @Published private(set) var isConnected = true
 
     private let monitor = NWPathMonitor()
-    private let queue = DispatchQueue(label: "com.affirmapp.network.monitor")
+    private let queue = DispatchQueue(label: "com.halignd.network.monitor")
 
     init() {
         monitor.pathUpdateHandler = { [weak self] path in

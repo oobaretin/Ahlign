@@ -20,16 +20,16 @@ Create the app record:
 
 | Field | Value |
 |--------|--------|
-| Name | Ahlign |
-| Bundle ID | `com.affirmapp.ChakraAffirmations` |
-| SKU | e.g. `ahlign-ios-001` |
+| Name | Halignd |
+| Bundle ID | `com.halignd.app` |
+| SKU | e.g. `halignd-ios-001` |
 
-**Subscriptions** — group `ahlign_premium`:
+**Subscriptions** — group `halignd_premium`:
 
 | Product ID |
 |------------|
-| `com.affirmapp.ChakraAffirmations.premium.monthly` |
-| `com.affirmapp.ChakraAffirmations.premium.yearly` |
+| `com.halignd.app.premium.monthly` |
+| `com.halignd.app.premium.yearly` |
 
 Match **3-day free trial** and prices to `Configuration/Products.storekit`.
 
@@ -39,8 +39,8 @@ Repo **Settings → Pages → Build and deployment → Source: Deploy from branc
 
 After deploy (~2 min), verify:
 
-- https://oobaretin.github.io/Ahlign/privacy
-- https://oobaretin.github.io/Ahlign/terms
+- https://oobaretin.github.io/Halignd/privacy
+- https://oobaretin.github.io/Halignd/terms
 
 ## Internal TestFlight test (5 min)
 

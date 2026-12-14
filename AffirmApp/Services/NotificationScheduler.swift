@@ -3,7 +3,7 @@ import UserNotifications
 
 /// Local daily reminder — no push certificate required.
 enum NotificationScheduler {
-    static let dailyReminderID = "ahlign.daily.reminder"
+    static let dailyReminderID = "halignd.daily.reminder"
 
     static func authorizationStatus() async -> UNAuthorizationStatus {
         await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
@@ -37,7 +37,7 @@ enum NotificationScheduler {
         components.minute = min(59, max(0, minute))
 
         let content = UNMutableNotificationContent()
-        content.title = "Ahlign"
+        content.title = "Halignd"
         content.body = "Your Root → Crown journey is ready when you are."
         content.sound = .default
 

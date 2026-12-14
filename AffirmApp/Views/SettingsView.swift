@@ -167,10 +167,10 @@ struct SettingsView: View {
             Text("Habit")
         } footer: {
             if remindersDenied {
-                Text("Notifications are off. Enable them for Ahlign in Settings → Notifications.")
+                Text("Notifications are off. Enable them for Halignd in Settings → Notifications.")
                     .foregroundStyle(DesignTokens.destructive.opacity(0.9))
             } else {
-                Text("A gentle nudge to open Ahlign — no account required.")
+                Text("A gentle nudge to open Halignd — no account required.")
             }
         }
     }
@@ -236,8 +236,8 @@ struct SettingsView: View {
             }
             Text(
                 A11y.prefersReducedMotion
-                    ? "On — Ahlign uses shorter, simpler motion."
-                    : "Off — Ahlign uses glow and breathe animations."
+                    ? "On — Halignd uses shorter, simpler motion."
+                    : "Off — Halignd uses glow and breathe animations."
             )
             .font(DesignTokens.Typography.caption)
             .foregroundStyle(DesignTokens.secondaryTextOnDark)

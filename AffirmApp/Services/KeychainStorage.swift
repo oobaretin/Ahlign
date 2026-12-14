@@ -3,7 +3,7 @@ import Security
 
 /// Stores sensitive credentials outside UserDefaults.
 enum KeychainStorage {
-    private static let service = "com.affirmapp.ChakraAffirmations.credentials"
+    private static let service = "com.halignd.app.credentials"
     private static let elevenLabsAccount = "elevenLabsAPIKey"
 
     static func elevenLabsAPIKey() -> String? {
