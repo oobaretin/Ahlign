@@ -40,17 +40,23 @@ struct HomeJourneyDetailsDrawer: View {
         VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
             dragHandle
 
-            ScrollView {
-                HomeJourneyDetailsContent(
-                    viewModel: viewModel,
-                    metadataPlaceholder: metadataPlaceholder
-                )
+            if detent == .peek {
+                peekLabel
+            } else {
+                ScrollView {
+                    HomeJourneyDetailsContent(
+                        viewModel: viewModel,
+                        metadataPlaceholder: metadataPlaceholder
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: displayedHeight - 28)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(maxHeight: displayedHeight - 28)
         }
         .frame(height: displayedHeight, alignment: .top)
         .clipped()
+        .padding(.horizontal, DesignTokens.horizontalPadding)
         .padding(.bottom, DesignTokens.tightSpacing)
         .background {
             RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius, style: .continuous)
@@ -73,6 +79,14 @@ struct HomeJourneyDetailsDrawer: View {
             .frame(maxWidth: .infinity)
             .padding(.top, DesignTokens.tightSpacing)
             .accessibilityHidden(true)
+    }
+
+    private var peekLabel: some View {
+        Text("Journey details")
+            .font(DesignTokens.Typography.caption.weight(.semibold))
+            .foregroundStyle(DesignTokens.tertiaryTextOnDark)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var expandCollapseGesture: some Gesture {
@@ -126,12 +140,15 @@ struct HomeJourneyDetailsContent: View {
             Text("Affirmation preview loading")
                 .font(DesignTokens.Typography.subhead)
                 .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .redacted(reason: .placeholder)
         } else {
             Text(sessionSummary)
                 .font(DesignTokens.Typography.subhead)
                 .foregroundStyle(DesignTokens.secondaryTextOnDark)
                 .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -143,23 +160,28 @@ struct HomeJourneyDetailsContent: View {
                 Text("Last journey · —")
                     .font(DesignTokens.Typography.caption)
                     .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .redacted(reason: .placeholder)
             } else {
                 if let relative = viewModel.stats.lastJourneyRelativeLabel {
                     Text("Last journey · \(relative)")
                         .font(DesignTokens.Typography.caption)
                         .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if viewModel.stats.completedJourneys > 0 {
                     Text("\(viewModel.stats.completedJourneys) journeys completed")
                         .font(DesignTokens.Typography.caption)
                         .foregroundStyle(DesignTokens.secondaryTextOnDark)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 } else if viewModel.stats.lastJourneyRelativeLabel == nil {
                     Text("No journeys completed yet")
                         .font(DesignTokens.Typography.caption)
                         .foregroundStyle(DesignTokens.tertiaryTextOnDark)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

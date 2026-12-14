@@ -38,7 +38,6 @@ struct SettingsView: View {
             viewModel.hasPremiumAccess = hasAccess
         }
         .onChange(of: viewModel.settings.voiceEnabled) { _, _ in viewModel.saveSetup() }
-        .onChange(of: viewModel.settings.tapToAdvance) { _, _ in viewModel.saveSetup() }
         .onChange(of: viewModel.settings.affirmationIntervalSeconds) { _, _ in viewModel.saveSetup() }
         .onChange(of: viewModel.settings.defaultRepetitionsPerChakra) { _, _ in viewModel.saveSetup() }
         .onChange(of: viewModel.settings.dailyReminderEnabled) { _, enabled in
@@ -122,9 +121,6 @@ struct SettingsView: View {
         Section {
             Toggle("Voice during session", isOn: $viewModel.settings.voiceEnabled)
                 .accessibilityHint("Speaks affirmations with premium ElevenLabs voice when subscribed")
-
-            Toggle("Tap to advance repetition", isOn: $viewModel.settings.tapToAdvance)
-                .accessibilityHint("Tap the figure or Next during a session to skip ahead")
 
             VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
                 Text("Pause between affirmations")

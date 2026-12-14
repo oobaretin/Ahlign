@@ -117,10 +117,7 @@ struct HomeView: View {
 
     private var mainContent: some View {
         GeometryReader { geo in
-            let figureHeight = DesignTokens.JourneyLayout.resolvedFigureHeight(
-                availableHeight: geo.size.height,
-                reservedBottom: estimatedHomeBottomReserve
-            )
+            let figureHeight = homeFigureHeight(totalHeight: geo.size.height)
             VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
                 headerRow
                     .padding(.horizontal, DesignTokens.horizontalPadding)
@@ -145,8 +142,13 @@ struct HomeView: View {
         }
     }
 
-    /// Approximate bottom inset (drawer peek + caption + button) for SE figure sizing.
-    private var estimatedHomeBottomReserve: CGFloat { 228 }
+    private func homeFigureHeight(totalHeight: CGFloat) -> CGFloat {
+        let extraAbove: CGFloat = networkMonitor.isConnected ? 0 : 44
+        return DesignTokens.JourneyLayout.homeHeroFigureHeight(
+            contentHeight: totalHeight,
+            extraAbove: extraAbove
+        )
+    }
 
     private func homeFigureBlock(layoutHeight: CGFloat) -> some View {
         JourneyChakraFigure(namespace: journeyFigureNamespace, layoutHeight: layoutHeight) {
@@ -214,17 +216,9 @@ struct HomeView: View {
                 .foregroundStyle(DesignTokens.secondaryTextOnDark)
                 .redacted(reason: .placeholder)
         } else if viewModel.stats.currentStreakDays > 0 {
-            Text(streakLine)
-                .font(DesignTokens.Typography.caption.weight(.semibold))
-                .foregroundStyle(DesignTokens.secondaryTextOnDark)
+            StreakCountLabel(days: viewModel.stats.currentStreakDays)
                 .accessibilityLabel("Current streak, \(viewModel.stats.currentStreakDays) days")
         }
-    }
-
-    private var streakLine: String {
-        let days = viewModel.stats.currentStreakDays
-        let unit = days == 1 ? "day" : "days"
-        return "Streak · \(days) \(unit)"
     }
 
     private var homeBottomStack: some View {
@@ -284,6 +278,7 @@ struct HomeView: View {
         .font(DesignTokens.Typography.caption)
         .foregroundStyle(DesignTokens.secondaryTextOnDark)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, DesignTokens.horizontalPadding)
     }
 
     private var beginButtonTitle: String {

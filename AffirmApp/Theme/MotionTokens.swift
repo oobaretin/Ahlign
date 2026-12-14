@@ -34,6 +34,21 @@ enum MotionTokens {
     static func staggerDelay(index: Int, step: TimeInterval = 0.05) -> TimeInterval {
         TimeInterval(index) * step
     }
+
+    /// Goal-gradient: motion feels quicker as `progress` (0…1) approaches the goal.
+    static func goalGradientDuration(progress: Double, base: TimeInterval = Duration.standard, minimum: TimeInterval = 0.22) -> TimeInterval {
+        let clamped = min(1, max(0, progress))
+        return minimum + (base - minimum) * (1 - clamped)
+    }
+
+    static func goalGradientDelayMilliseconds(progress: Double, base: Int = 200, minimum: Int = 95) -> Int {
+        let clamped = min(1, max(0, progress))
+        return minimum + Int(Double(base - minimum) * (1 - clamped))
+    }
+
+    static func goalGradientAnimation(progress: Double) -> Animation {
+        .easeOut(duration: goalGradientDuration(progress: progress))
+    }
 }
 
 enum A11y {

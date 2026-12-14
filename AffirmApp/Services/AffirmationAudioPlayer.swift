@@ -23,14 +23,14 @@ final class AffirmationAudioPlayer: ObservableObject {
     private var engineNode: AVAudioPlayerNode?
     private let elevenLabs = ElevenLabsService()
 
-    private func configureAudioSession() {
+    private func configureAudioSession() throws {
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, options: [])
-        try? session.setActive(true, options: [])
+        try session.setCategory(.playback, mode: .default, options: [])
+        try session.setActive(true, options: [])
     }
 
     func speak(text: String, settings: AppSettings, hasPremiumAccess: Bool) async -> SpeakResult {
-        configureAudioSession()
+        try? configureAudioSession()
         isSpeaking = true
         defer { isSpeaking = false }
 
@@ -79,7 +79,7 @@ final class AffirmationAudioPlayer: ObservableObject {
     }
 
     private func playFile(url: URL) async throws {
-        configureAudioSession()
+        try configureAudioSession()
         let playURL = try playbackCopyURL(for: url)
         defer { try? FileManager.default.removeItem(at: playURL) }
 
@@ -97,11 +97,7 @@ final class AffirmationAudioPlayer: ObservableObject {
 
         var started = false
 
-        if let engineResult = try? playWithAudioEngine(url: playURL), engineResult.running {
-            started = true
-        }
-
-        if !started, let audioPlayer = try? AVAudioPlayer(contentsOf: playURL) {
+        if let audioPlayer = try? AVAudioPlayer(contentsOf: playURL) {
             audioPlayer.volume = 1.0
             audioPlayer.prepareToPlay()
             player = audioPlayer
@@ -109,6 +105,8 @@ final class AffirmationAudioPlayer: ObservableObject {
             try? await Task.sleep(for: .milliseconds(80))
             if playReturned || audioPlayer.isPlaying {
                 started = true
+            } else {
+                player = nil
             }
         }
 
@@ -123,14 +121,32 @@ final class AffirmationAudioPlayer: ObservableObject {
             try? await Task.sleep(for: .milliseconds(200))
             if streamPlayer.rate > 0.01 || streamPlayer.timeControlStatus == .playing {
                 started = true
+            } else {
+                avPlayer?.replaceCurrentItem(with: nil)
+                avPlayer = nil
             }
+        }
+
+        if !started, let engineResult = await playWithAudioEngine(url: playURL), engineResult.running {
+            started = true
         }
 
         guard started else {
             throw PlaybackError.playerStartFailed
         }
 
-        try await Task.sleep(for: .seconds(durationSec + 0.2))
+        try await waitForPlaybackCompletion(durationSec: durationSec)
+    }
+
+    /// Honors `stop()` without tearing down the engine mid–IO cycle from nested callbacks.
+    private func waitForPlaybackCompletion(durationSec: Double) async throws {
+        let end = Date().addingTimeInterval(durationSec + 0.2)
+        while Date() < end {
+            if !isSpeaking, player == nil, avPlayer == nil, audioEngine == nil {
+                return
+            }
+            try await Task.sleep(for: .milliseconds(100))
+        }
     }
 
     private struct EnginePlayback {
@@ -138,27 +154,68 @@ final class AffirmationAudioPlayer: ObservableObject {
         let durationSec: Double
     }
 
-    private func playWithAudioEngine(url: URL) throws -> EnginePlayback {
-        let file = try AVAudioFile(forReading: url)
+    private func playWithAudioEngine(url: URL) async -> EnginePlayback? {
+        let file: AVAudioFile
+        do {
+            file = try AVAudioFile(forReading: url)
+        } catch {
+            return nil
+        }
+
         let sampleRate = file.processingFormat.sampleRate
         let durationSec = sampleRate > 0 ? Double(file.length) / sampleRate : 0
-        guard durationSec >= 0.05 else { return EnginePlayback(running: false, durationSec: 0) }
+        guard durationSec >= 0.05 else { return nil }
 
         let engine = AVAudioEngine()
         let node = AVAudioPlayerNode()
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: file.processingFormat)
-        try engine.start()
-        node.scheduleFile(file, at: nil)
+
+        await node.scheduleFile(file, at: nil)
+
+        do {
+            try engine.start()
+        } catch {
+            return nil
+        }
+
+        let ready = await waitForEngineRenderCycle(node: node, engine: engine)
+        guard ready else {
+            if engine.isRunning {
+                engine.stop()
+            }
+            engine.reset()
+            return nil
+        }
+
         node.play()
         audioEngine = engine
         engineNode = node
         return EnginePlayback(running: engine.isRunning, durationSec: durationSec)
     }
 
+    /// `AVAudioPlayerNode.play()` before the first IO cycle causes `player did not see an IO cycle`.
+    private func waitForEngineRenderCycle(node: AVAudioPlayerNode, engine: AVAudioEngine) async -> Bool {
+        for _ in 0 ..< 12 {
+            guard engine.isRunning else { return false }
+            if let time = node.lastRenderTime, time.isSampleTimeValid {
+                return true
+            }
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+        return engine.isRunning
+    }
+
     private func teardownPlayback() {
-        engineNode?.stop()
-        audioEngine?.stop()
+        if let node = engineNode, let engine = audioEngine {
+            if node.isPlaying {
+                node.stop()
+            }
+            if engine.isRunning {
+                engine.stop()
+            }
+            engine.reset()
+        }
         engineNode = nil
         audioEngine = nil
         player?.stop()
@@ -183,7 +240,7 @@ final class AffirmationAudioPlayer: ObservableObject {
     }
 
     func stop() {
-        teardownPlayback()
         isSpeaking = false
+        teardownPlayback()
     }
 }

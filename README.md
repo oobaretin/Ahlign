@@ -31,7 +31,7 @@ End users do not enter API keys in release. The target links **`Configuration/Se
 
 **Voice ID** defaults to `45UYeUCUrGxt4rWuj2Ir`. **Debug:** Settings → *Advanced audio* can override via Keychain. Never commit `Secrets.xcconfig`.
 
-Playback prefers **AVAudioEngine**, then **AVAudioPlayer**, then **AVPlayer** (simulator-friendly). Audio is cached under Caches.
+Playback prefers **AVAudioPlayer**, then **AVPlayer**, then **AVAudioEngine** (engine waits for an IO cycle before `play()`). Audio is cached under Caches.
 
 ## Subscriptions (StoreKit 2)
 

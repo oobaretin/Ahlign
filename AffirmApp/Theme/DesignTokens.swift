@@ -51,6 +51,14 @@ enum DesignTokens {
         static let figureMaxHeightCap: CGFloat = 520
         static let figureMinHeight: CGFloat = 184
         static let figureVerticalAnchor: UnitPoint = .center
+        /// Home header band (title + streak); hero figure begins below this.
+        static let heroTopChrome: CGFloat = 76
+
+        /// Same sizing as original Home (`maxHeight: 520` below the header). Use on Journey and End for continuity.
+        static func homeHeroFigureHeight(contentHeight: CGFloat, extraAbove: CGFloat = 0) -> CGFloat {
+            let budget = contentHeight - heroTopChrome - extraAbove
+            return max(figureMinHeight, min(figureMaxHeightCap, budget))
+        }
 
         static func resolvedFigureHeight(availableHeight: CGFloat, reservedBottom: CGFloat = 0) -> CGFloat {
             let budget = availableHeight - reservedBottom - stackSpacing

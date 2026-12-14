@@ -23,6 +23,11 @@ struct RepetitionProgressRing: View {
         return CGFloat(current) / CGFloat(total)
     }
 
+    private var goalProgress: Double {
+        guard total > 0 else { return 0 }
+        return Double(current) / Double(total)
+    }
+
     var body: some View {
         ZStack {
             Circle()
@@ -31,11 +36,24 @@ struct RepetitionProgressRing: View {
                 .trim(from: 0, to: progress)
                 .stroke(color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Text("\(current)/\(total)")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.85))
+                .animation(progressAnimation, value: progress)
+            HStack(spacing: 0) {
+                Text("\(current)")
+                    .monospacedDigit()
+                Text("/")
+                Text("\(total)")
+                    .monospacedDigit()
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.white.opacity(0.85))
+            .animation(progressAnimation, value: current)
         }
         .frame(width: 44, height: 44)
         .accessibilityLabel("\(kind.accessibilityPrefix) \(current) of \(total)")
+    }
+
+    private var progressAnimation: Animation? {
+        guard !A11y.prefersReducedMotion else { return nil }
+        return MotionTokens.goalGradientAnimation(progress: goalProgress)
     }
 }

@@ -31,6 +31,7 @@
 		A10000000000000000000025 /* OfflineBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* OfflineBanner.swift */; };
 		A10000000000000000000026 /* HomeJourneyDetailsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000026 /* HomeJourneyDetailsSheet.swift */; };
 		A10000000000000000000028 /* JourneyChakraFigure.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000028 /* JourneyChakraFigure.swift */; };
+		A10000000000000000000029 /* StreakCountLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000029 /* StreakCountLabel.swift */; };
 		A10000000000000000000015 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* OnboardingView.swift */; };
 		A10000000000000000000016 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* SettingsView.swift */; };
 		A10000000000000000000017 /* RepetitionProgressRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* RepetitionProgressRing.swift */; };
@@ -68,6 +69,7 @@
 		A20000000000000000000025 /* OfflineBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineBanner.swift; sourceTree = "<group>"; };
 		A20000000000000000000026 /* HomeJourneyDetailsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeJourneyDetailsSheet.swift; sourceTree = "<group>"; };
 		A20000000000000000000028 /* JourneyChakraFigure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyChakraFigure.swift; sourceTree = "<group>"; };
+		A20000000000000000000029 /* StreakCountLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreakCountLabel.swift; sourceTree = "<group>"; };
 		A20000000000000000000015 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000000017 /* RepetitionProgressRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepetitionProgressRing.swift; sourceTree = "<group>"; };
@@ -211,6 +213,7 @@
 				A20000000000000000000025 /* OfflineBanner.swift */,
 				A20000000000000000000026 /* HomeJourneyDetailsSheet.swift */,
 				A20000000000000000000028 /* JourneyChakraFigure.swift */,
+				A20000000000000000000029 /* StreakCountLabel.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -329,6 +332,7 @@
 				A10000000000000000000025 /* OfflineBanner.swift in Sources */,
 				A10000000000000000000026 /* HomeJourneyDetailsSheet.swift in Sources */,
 				A10000000000000000000028 /* JourneyChakraFigure.swift in Sources */,
+				A10000000000000000000029 /* StreakCountLabel.swift in Sources */,
 				A10000000000000000000015 /* OnboardingView.swift in Sources */,
 				A10000000000000000000016 /* SettingsView.swift in Sources */,
 				A10000000000000000000017 /* RepetitionProgressRing.swift in Sources */,
