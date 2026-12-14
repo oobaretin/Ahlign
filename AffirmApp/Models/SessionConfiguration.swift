@@ -80,9 +80,18 @@ struct AppSettings: Codable {
 
 struct SessionStats: Codable {
     var completedJourneys: Int = 0
-    /// Start of the calendar day (local) when the user last finished a full journey.
+    /// Start of the calendar day (local) when the user last finished a full journey (streak logic).
     var lastJourneyDay: Date?
+    /// Exact completion time for “Last journey” display.
+    var lastJourneyCompletedAt: Date?
     var currentStreakDays: Int = 0
+
+    private enum CodingKeys: String, CodingKey {
+        case completedJourneys
+        case lastJourneyDay
+        case lastJourneyCompletedAt
+        case currentStreakDays
+    }
 }
 
 enum SessionStore {
@@ -193,16 +202,30 @@ enum SessionStore {
         }
 
         stats.lastJourneyDay = today
+        stats.lastJourneyCompletedAt = date
         saveStats(stats)
     }
 }
 
 extension SessionStats {
     var lastJourneyRelativeLabel: String? {
-        guard let lastJourneyDay else { return nil }
+        let calendar = Calendar.current
+        let now = Date()
+        let referenceDate: Date?
+        if let completedAt = lastJourneyCompletedAt {
+            referenceDate = completedAt
+        } else if let lastJourneyDay {
+            if calendar.isDateInToday(lastJourneyDay) {
+                return "Today"
+            }
+            referenceDate = lastJourneyDay
+        } else {
+            return nil
+        }
+        guard let referenceDate else { return nil }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .short
-        return formatter.localizedString(for: lastJourneyDay, relativeTo: Date())
+        return formatter.localizedString(for: referenceDate, relativeTo: now)
     }
 }
 

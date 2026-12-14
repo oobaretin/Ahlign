@@ -82,11 +82,10 @@ struct HomeJourneyDetailsDrawer: View {
     }
 
     private var peekLabel: some View {
-        Text("Journey details")
-            .font(DesignTokens.Typography.caption.weight(.semibold))
-            .foregroundStyle(DesignTokens.tertiaryTextOnDark)
-            .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        JourneyRouteHeadline(
+            minutes: metadataPlaceholder ? nil : viewModel.estimatedMinutes,
+            metadataPlaceholder: metadataPlaceholder
+        )
     }
 
     private var expandCollapseGesture: some Gesture {
@@ -115,20 +114,17 @@ struct HomeJourneyDetailsContent: View {
     @ObservedObject var viewModel: SessionViewModel
     var metadataPlaceholder: Bool
 
-    private var sessionSummary: String {
-        let first = viewModel.configuration(for: .root).affirmation.english
-        let last = viewModel.configuration(for: .crown).affirmation.english
-        return "\(first) → … → \(last)"
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: DesignTokens.stackSpacing) {
-            Text("Journey details")
-                .font(DesignTokens.Typography.caption.weight(.semibold))
-                .foregroundStyle(DesignTokens.tertiaryTextOnDark)
+            JourneyRouteHeadline(
+                minutes: metadataPlaceholder ? nil : viewModel.estimatedMinutes,
+                metadataPlaceholder: metadataPlaceholder
+            )
 
             affirmationBlock
+
             historyBlock
+                .padding(.top, DesignTokens.tightSpacing)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, DesignTokens.tightSpacing)
@@ -136,49 +132,68 @@ struct HomeJourneyDetailsContent: View {
 
     @ViewBuilder
     private var affirmationBlock: some View {
-        if metadataPlaceholder {
-            Text("Affirmation preview loading")
-                .font(DesignTokens.Typography.subhead)
+        VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
+            Text("Affirmations")
+                .font(DesignTokens.Typography.caption.weight(.semibold))
+                .foregroundStyle(DesignTokens.tertiaryTextOnDark)
+                .tracking(0.4)
+
+            if metadataPlaceholder {
+                VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
+                    Text("Opening affirmation preview")
+                    Text("Closing affirmation preview")
+                }
+                .font(DesignTokens.Typography.subhead.weight(.medium))
                 .foregroundStyle(DesignTokens.secondaryTextOnDark)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .redacted(reason: .placeholder)
-        } else {
-            Text(sessionSummary)
-                .font(DesignTokens.Typography.subhead)
-                .foregroundStyle(DesignTokens.secondaryTextOnDark)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                let root = viewModel.configuration(for: .root).affirmation.english
+                let crown = viewModel.configuration(for: .crown).affirmation.english
+                Text(root)
+                    .font(DesignTokens.Typography.subhead.weight(.medium))
+                    .foregroundStyle(DesignTokens.primaryTextOnDark)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("…")
+                    .font(DesignTokens.Typography.caption)
+                    .foregroundStyle(DesignTokens.tertiaryTextOnDark)
+                Text(crown)
+                    .font(DesignTokens.Typography.subhead.weight(.medium))
+                    .foregroundStyle(DesignTokens.primaryTextOnDark)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
     private var historyBlock: some View {
-        VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
+        VStack(alignment: .leading, spacing: 4) {
             if metadataPlaceholder {
                 Text("Last journey · —")
                     .font(DesignTokens.Typography.caption)
-                    .foregroundStyle(DesignTokens.secondaryTextOnDark)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .foregroundStyle(DesignTokens.tertiaryTextOnDark)
                     .redacted(reason: .placeholder)
             } else {
                 if let relative = viewModel.stats.lastJourneyRelativeLabel {
                     Text("Last journey · \(relative)")
                         .font(DesignTokens.Typography.caption)
-                        .foregroundStyle(DesignTokens.secondaryTextOnDark)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .foregroundStyle(DesignTokens.tertiaryTextOnDark)
                 }
                 if viewModel.stats.completedJourneys > 0 {
-                    Text("\(viewModel.stats.completedJourneys) journeys completed")
-                        .font(DesignTokens.Typography.caption)
-                        .foregroundStyle(DesignTokens.secondaryTextOnDark)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 0) {
+                        Text("\(viewModel.stats.completedJourneys)")
+                            .monospacedDigit()
+                        Text(viewModel.stats.completedJourneys == 1 ? " journey completed" : " journeys completed")
+                    }
+                    .font(DesignTokens.Typography.caption)
+                    .foregroundStyle(DesignTokens.tertiaryTextOnDark)
                 } else if viewModel.stats.lastJourneyRelativeLabel == nil {
                     Text("No journeys completed yet")
                         .font(DesignTokens.Typography.caption)
                         .foregroundStyle(DesignTokens.tertiaryTextOnDark)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }

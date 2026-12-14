@@ -244,10 +244,6 @@ struct HomeView: View {
     /// Duration caption sits directly above **Begin journey**.
     private var homePrimaryActions: some View {
         VStack(alignment: .leading, spacing: DesignTokens.tightSpacing) {
-            durationCaption
-                .opacity(isEnteringJourney ? DesignTokens.secondaryFocusOpacity : 1)
-                .motionAnimation(MotionTokens.Ease.feedback, value: isEnteringJourney)
-
             Button {
                 beginJourney()
             } label: {
@@ -264,21 +260,6 @@ struct HomeView: View {
             .accessibilityLabel("Begin chakra journey from root to crown")
             .accessibilityHint(subscriptions.hasPremiumAccess ? "Starts your meditation session" : "Opens subscription options")
         }
-    }
-
-    private var durationCaption: some View {
-        Group {
-            if metadataPlaceholder {
-                Text("Root → Crown · ~15 min")
-                    .redacted(reason: .placeholder)
-            } else {
-                Text("Root → Crown · ~\(viewModel.estimatedMinutes) min")
-            }
-        }
-        .font(DesignTokens.Typography.caption)
-        .foregroundStyle(DesignTokens.secondaryTextOnDark)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, DesignTokens.horizontalPadding)
     }
 
     private var beginButtonTitle: String {
