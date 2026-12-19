@@ -1,0 +1,18 @@
+---
+description: Halignd launch design — use ios-app-launch-design skill for UI, onboarding, paywall, and App Store polish
+globs: AffirmApp/**/*.swift,docs/**/*.md
+alwaysApply: false
+---
+
+# Halignd launch design
+
+**Product:** Halignd (display name). Bundle ID `com.halignd.app`. Completion moment must keep the line **"You are aligned."** (brand title on completion may be **Halignd**).
+
+For visual style, anti–“vibecoded” polish, onboarding/paywall/trial, or App Store screenshots/listing work on this app:
+
+1. Read and follow **`.cursor/skills/ios-app-launch-design/SKILL.md`** in this repo (same content as personal skill `ios-app-launch-design`).
+2. Open only the reference files named in that skill for the job at hand (`references/styles.md`, `not-vibecoded.md`, `onboarding-paywall.md`, `appstore-screenshots.md`).
+3. Inspect existing Halignd screens/code before recommending changes. One screen or flow per step; keep builds green.
+4. Respect existing tokens under `AffirmApp/Theme/` and Halignd **ios-polish** / HIG conventions in user rules.
+
+Personal copy remains at `~/.cursor/skills/ios-app-launch-design/` for other projects; prefer the **project copy** when working in this repository.
